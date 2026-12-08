@@ -8,8 +8,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#EEF3F7",
-  "theme_color": "#EEF3F7",
+  "background_color": "#F4F2EC",
+  "theme_color": "#F4F2EC",
   "orientation": "portrait",
   "categories": ["health", "lifestyle", "shopping"],
   "icons": [

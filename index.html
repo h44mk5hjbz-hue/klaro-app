@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Klaro">
-<meta name="theme-color" content="#EEF3F7">
+<meta name="theme-color" content="#F4F2EC">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%232563EB'/%3E%3Ctext x='50' y='68' font-size='58' font-family='sans-serif' font-weight='700' fill='%23FFFFFF' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -460,7 +460,7 @@
   header::before{
     content:"";position:absolute;z-index:-1;
     width:300px;height:300px;border-radius:50%;
-    background:#DBE6FD;top:-150px;right:-150px;
+    background:#E7D9BE;top:-150px;right:-150px;
   }
   .logo-wrap{position:relative;display:inline-block;color:var(--accent);margin:4px 0 26px 6px;}
   .logo-wrap .ink{color:var(--text);}
@@ -473,7 +473,7 @@
   .btn-primary .bc{width:26px;height:18px;vertical-align:-3px;margin-right:10px;}
   .search-row input[type="text"]{min-width:0;}
   .empty-state{text-align:center;padding:10px 0 6px;color:var(--text-dim);}
-  .empty-state svg{width:190px;height:90px;display:block;margin:0 auto 6px;color:#AFC2E8;}
+  .empty-state svg{width:190px;height:90px;display:block;margin:0 auto 6px;color:#A9C3C9;}
   .empty-state b{display:block;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin-bottom:2px;}
   .empty-state span{font-size:0.86rem;}
 
@@ -601,7 +601,7 @@
   :root{
     --bg:#EEF3F7; --surface:#FFFFFF; --surface-2:#E7EEF4;
     --text:#101828; --text-dim:#526173; --line:rgba(16,24,40,.13);
-    --accent:#2563EB; --info:#2563EB; --ink:#101828; --highlight:#FFD166;
+    --accent:#2563EB; --info:#2563EB; --ink:#101828; --highlight:#DCE9FD;
     --radius:20px;
   }
   body{
@@ -628,7 +628,7 @@
   .hero-cats li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:1px;}
   .hero-cats li:nth-child(2)::before{background:var(--good);}
   .hero-cats li:nth-child(3)::before{background:var(--mid);}
-  .hero-cats li:nth-child(4)::before{background:#DB2777;}
+  .hero-cats li:nth-child(4)::before{background:#2563EB;}
   .hero-trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:.86rem;font-weight:600;color:var(--text);}
   .hero-trust span::before{content:"✓ ";color:var(--good);font-weight:700;}
 
@@ -705,6 +705,49 @@
     .scan-zone{padding:22px 16px;border-radius:22px;}
     .example-card{box-shadow:4px 4px 0 var(--highlight);}
   }
+
+  /* Palette Klaro : pétrole & sable — sérieuse, harmonieuse, sans noir dominant.
+     Ivoire chaud, encre bleu pétrole, accent pétrole clair, touche sable pâle.
+     Vert/orange/rouge uniquement pour le statut fonctionnel des ingrédients. */
+  :root{
+    --bg:#F4F2EC; --surface:#FFFEFA; --surface-2:#EAF0EE;
+    --text:#1E3D47; --text-dim:#5D737B; --line:rgba(30,61,71,.15);
+    --accent:#17708C; --info:#17708C; --ink:#1E3D47;
+    --highlight:#E7D9BE; --sand:#E7D9BE;
+    --good:#2E7D5B; --mid:#B7791F; --bad:#C0453E;
+  }
+  body{background:radial-gradient(circle at 1px 1px, rgba(23,112,140,.07) 1.2px, transparent 0) 0 0/26px 26px,var(--bg);}
+  .brand .ink{color:var(--ink);}
+  .insta-pill{border-color:var(--ink);box-shadow:3px 3px 0 var(--sand);}
+  .hero-kicker{color:var(--accent);}
+  .hero-cats li::before,.hero-cats li:nth-child(2)::before,.hero-cats li:nth-child(3)::before,.hero-cats li:nth-child(4)::before{background:var(--accent);}
+  .hero-trust span::before{color:var(--accent);}
+  .scan-zone{background:radial-gradient(circle at 1px 1px, rgba(255,255,255,.12) 1.2px, transparent 0) 0 0/24px 24px,linear-gradient(150deg,#21596B,#173F4D 62%);box-shadow:0 20px 44px rgba(23,63,77,.25);}
+  .scan-zone .btn-primary{background:var(--sand);color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.25);}
+  .scan-zone .btn-primary:active{box-shadow:0 3px 0 rgba(0,0,0,.25);}
+  .scan-zone .label-hint{color:#C9D9DC;} .scan-zone .divider{color:#9FB8BC;}
+  .scan-zone .search-row button{background:#2A8CA8;color:#fff;}
+  .scan-zone .status{color:#E4EDEF;} .scan-zone .pi-meta{color:#B9CDD1;}
+  .how-num,.how-step:nth-child(2) .how-num,.how-step:nth-child(3) .how-num{background:var(--accent);color:#fff;border-color:transparent;}
+  .example-card{border-color:var(--ink);box-shadow:6px 6px 0 var(--sand);}
+  .tab.active{background:var(--ink);color:#fff;}
+  .welcome{background:linear-gradient(160deg,#21596B,#173F4D 65%);}
+  .welcome p,.welcome-skip,.welcome-later{color:#C9D9DC;}
+  .welcome-main{background:var(--sand);color:var(--ink);}
+  .star.on,.review-stars{color:#C99A3C;}
+  body[data-season="automne"] header::before{background:#EFE3D0;}
+  body[data-season="hiver"] header::before{background:#E3ECEE;}
+  body[data-season="printemps"] header::before{background:#E6EFE9;}
+  body[data-season="ete"] header::before{background:#F2E8D2;}
+  header.hero{position:relative;}
+  .season-layer{opacity:.85;}
+  .season-layer svg{opacity:.65;}
+  .decor-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .decor-btn{background:var(--surface-2);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;font-size:.85rem;font-weight:600;color:var(--text);cursor:pointer;}
+  .decor-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .theme-item{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.72rem;color:var(--text-dim);font-weight:600;}
+  .settings-note b{color:var(--text);}
+  @media (max-width:420px){.example-card{box-shadow:4px 4px 0 var(--sand);}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -727,7 +770,7 @@
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
       @k_klaro.co sur Instagram</a>
     </div>
-    <p class="hero-kicker">Composition des produits, en mots simples</p>
+    <p class="hero-kicker">Décrypte l'étiquette. Comprends le produit.</p>
     <h1 class="hero-title">Le devant, c'est la pub. <span class="mark">Le dos, c'est l'info.</span></h1>
     <p class="hero-sub">Klaro lit l'étiquette à ta place : <b>chaque ingrédient expliqué simplement</b> — ce qui est bénéfique, ce qui est à surveiller, et pourquoi.</p>
     <ul class="hero-cats" aria-label="Catégories de produits analysés"><li>Cosmétique</li><li>Alimentaire</li><li>Ménager</li><li>Bébé</li></ul>
@@ -845,8 +888,9 @@
 
   <div class="settings" id="settingsSection">
     <div class="history-head"><span class="history-title">Apparence</span></div>
-    <p class="settings-note">Choisis le fond de l'application. Le décor change aussi avec les saisons.</p>
+    <p class="settings-note"><b>Personnalise Klaro :</b> choisis un fond, puis un décor — flocons, fleurs, feuilles ou soleil. En mode <b>Auto</b>, le décor suit les saisons. Ton choix est gardé sur ton appareil.</p>
     <div class="theme-row" id="themeRow"></div>
+    <div class="decor-row" id="decorRow" role="group" aria-label="Choix du décor"></div>
   </div>
 
   <div class="contact" id="contactSection">
@@ -2697,7 +2741,7 @@ renderSaved();
 
 // ---------- Thèmes ----------
 const THEMES = [
-  { id:'clair',   name:'Clair',       swatch:'#F7F8FA', dot:'#2563EB' },
+  { id:'clair',   name:'Clair',       swatch:'#F4F2EC', dot:'#17708C' },
   { id:'sombre',  name:'Sombre',      swatch:'#15171C', dot:'#60A5FA' },
   { id:'creme',   name:'Crème',       swatch:'#FBF6EF', dot:'#C2763A' },
   { id:'menthe',  name:'Menthe',      swatch:'#F0F7F4', dot:'#1E9E7C' },
@@ -2722,8 +2766,8 @@ function renderThemePicker(){
   let current = 'clair';
   try{ current = localStorage.getItem(THEME_KEY) || 'clair'; }catch(e){}
   row.innerHTML = THEMES.map(t =>
-    `<button class="theme-dot${t.id === current ? ' active' : ''}" data-theme="${t.id}" title="${t.name}" aria-label="Thème ${t.name}"
-      style="background:${t.swatch};"><span style="color:${t.dot};">●</span></button>`).join('');
+    `<span class="theme-item"><button class="theme-dot${t.id === current ? ' active' : ''}" data-theme="${t.id}" title="${t.name}" aria-label="Thème ${t.name}"
+      style="background:${t.swatch};"><span style="color:${t.dot};">●</span></button>${t.name}</span>`).join('');
   row.querySelectorAll('.theme-dot').forEach(d => { d.onclick = () => applyTheme(d.dataset.theme); });
 }
 
@@ -2736,13 +2780,13 @@ function renderThemePicker(){
 
 // ---------- Habillage saisonnier (décor uniquement) ----------
 const SEASON_ART = {
-  automne: { colors:['#C2763A','#A8512B','#D9953F','#8C6239'], shape:
+  automne: { colors:['#B07A4A','#9A6540','#C49A67','#8A6A4E'], shape:
     '<path d="M22 2C12 6 4 14 4 22c0 0 10 2 16-4s2-16 2-16z" fill="currentColor"/><path d="M4 22C9 17 15 12 22 2" stroke="#fff" stroke-width="1.4" fill="none" opacity="0.55"/>' },
-  hiver: { colors:['#7FA8D4','#A8C4E0','#6E93BF','#BBD2E8'], shape:
+  hiver: { colors:['#7FA3B5','#A9C3C9','#5F8A9E','#C4D6D8'], shape:
     '<g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="3" y1="7" x2="21" y2="17"/><line x1="21" y1="7" x2="3" y2="17"/><line x1="12" y1="6" x2="9" y2="3"/><line x1="12" y1="6" x2="15" y2="3"/><line x1="12" y1="18" x2="9" y2="21"/><line x1="12" y1="18" x2="15" y2="21"/></g>' },
-  printemps: { colors:['#5FA86A','#8CC48F','#4A8F57','#A7D3A5'], shape:
-    '<path d="M12 22C12 14 16 6 22 2c0 10-4 18-10 20z" fill="currentColor"/><path d="M12 22C8 16 4 12 2 6c8 2 10 10 10 16z" fill="currentColor" opacity="0.75"/>' },
-  ete: { colors:['#E0A93B','#EFC46A','#D59326','#F2D894'], shape:
+  printemps: { colors:['#7CA982','#A8BFA0','#5F8A6E','#C9A86A'], shape:
+    '<g fill="currentColor"><circle cx="12" cy="5.5" r="3.6"/><circle cx="18.2" cy="10" r="3.6"/><circle cx="15.8" cy="17.2" r="3.6"/><circle cx="8.2" cy="17.2" r="3.6"/><circle cx="5.8" cy="10" r="3.6"/></g><circle cx="12" cy="11.5" r="2.8" fill="#fff" opacity="0.85"/>' },
+  ete: { colors:['#C99A3C','#DDBB7E','#B98A45','#E7D9BE'], shape:
     '<circle cx="12" cy="12" r="6" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="1" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="23" y2="12"/><line x1="4" y1="4" x2="6" y2="6"/><line x1="18" y1="18" x2="20" y2="20"/><line x1="20" y1="4" x2="18" y2="6"/><line x1="6" y1="18" x2="4" y2="20"/></g>' }
 };
 
@@ -2754,14 +2798,33 @@ function currentSeason(){
   return 'hiver';
 }
 
+const DECOR_KEY = 'klaro_decor';
+const DECORS = [
+  { id:'auto', name:'Auto (saisons)' }, { id:'hiver', name:'Flocons' },
+  { id:'printemps', name:'Fleurs' }, { id:'automne', name:'Feuilles' },
+  { id:'ete', name:'Soleil' }, { id:'aucun', name:'Aucun' }
+];
+function decorChoice(){ try{ return localStorage.getItem(DECOR_KEY) || 'auto'; }catch(e){ return 'auto'; } }
+function renderDecorPicker(){
+  const row = document.getElementById('decorRow'); if(!row) return;
+  const cur = decorChoice();
+  row.innerHTML = DECORS.map(d =>
+    `<button class="decor-btn${d.id === cur ? ' active' : ''}" data-decor="${d.id}" aria-pressed="${d.id === cur}">${d.name}</button>`).join('');
+  row.querySelectorAll('.decor-btn').forEach(b => { b.onclick = () => {
+    try{ localStorage.setItem(DECOR_KEY, b.dataset.decor); }catch(e){}
+    renderDecorPicker(); applySeason();
+  }; });
+}
 function applySeason(){
-  const season = currentSeason();
+  const choice = decorChoice();
+  const season = choice === 'auto' ? currentSeason() : choice;
   document.body.setAttribute('data-season', season);
   const art = SEASON_ART[season];
   const header = document.querySelector('header');
-  if(!header || !art) return;
+  if(!header) return;
   const old = header.querySelector('.season-layer');
   if(old) old.remove();
+  if(!art) return;
   const layer = document.createElement('div');
   layer.className = 'season-layer';
   layer.setAttribute('aria-hidden', 'true');
@@ -2770,6 +2833,7 @@ function applySeason(){
   ).join('');
   header.appendChild(layer);
 }
+renderDecorPicker();
 applySeason();
 
 // ---------- Dictionnaire ----------
