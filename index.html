@@ -762,6 +762,54 @@
   .prenom-row button{background:var(--accent);color:#fff;border:none;border-radius:14px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;}
   .prenom-row button.ghost{background:transparent;color:var(--text-dim);border:1.5px solid var(--line);}
   @media (max-width:420px){.example-card{box-shadow:4px 4px 0 var(--sand);}.avatar-btn{width:42px;height:42px;}}
+
+  /* ===== Accueil épuré + sections dépliables ===== */
+  header.hero{margin:2px 0 18px;}
+  .brand-row{margin-bottom:22px;}
+  .hero-kicker{margin-bottom:10px;}
+  .hero-title{font-size:clamp(1.9rem,8vw,2.9rem);margin-bottom:12px;}
+  .hero-sub{font-size:1rem;line-height:1.55;}
+  .hero-cats{margin-top:14px;gap:6px 14px;}
+  .hero-cats li{background:none;border:none;padding:0;font-size:.8rem;color:var(--text-dim);font-weight:600;}
+  .hero-cats li::before{width:6px;height:6px;margin-right:6px;}
+  .hero-trust{margin-top:10px;font-size:.82rem;color:var(--text-dim);}
+  .scan-zone{margin-bottom:18px;}
+  .empty-state{display:none !important;}
+  .fold{width:100%;max-width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;margin:0 0 12px;box-shadow:0 6px 18px rgba(23,63,77,.05);overflow:hidden;}
+  .fold-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 18px;cursor:pointer;list-style:none;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;color:var(--text);}
+  .fold-summary::-webkit-details-marker{display:none;}
+  .fold-summary::after{content:"";flex:none;width:10px;height:10px;border-right:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:rotate(45deg);transition:transform .25s ease;margin-right:4px;}
+  .fold[open]>.fold-summary::after{transform:rotate(225deg);}
+  .fold-summary>span:first-child{flex:1;}
+  .fold-hint{font-family:inherit;font-size:.78rem;font-weight:600;color:var(--text-dim);text-align:right;}
+  .fold-body{padding:2px 18px 20px;}
+  .fold .how-slogan,.fold .how-sub,.fold-body>h2,.fold-body>h3{display:none;}
+  .fold .history-head{display:none;}
+  .fold .reviews-summary{margin-top:4px;}
+  details.faq{padding:0;margin-top:0;}
+  details.faq .fold-body{padding-top:0;}
+  .example{margin:0 0 12px;}
+  .example-card{transform:none;box-shadow:none;border:1px solid var(--line);}
+  .settings,.contact,.reviews{padding:0;}
+  .settings .settings-note{margin-top:2px;}
+  @media (max-width:420px){.fold-hint{display:none;}.hero-title{font-size:2rem;}}
+  .tabbar .tab{flex:1;min-width:0;}
+  .tabbar .tab span{font-size:.68rem;white-space:nowrap;}
+  .tabbar .tab svg{width:21px;height:21px;}
+  body:not([data-current-tab="scan"]) .hero-title,
+  body:not([data-current-tab="scan"]) .hero-sub,
+  body:not([data-current-tab="scan"]) .hero-cats,
+  body:not([data-current-tab="scan"]) .hero-trust{display:none;}
+  body:not([data-current-tab="scan"]) .brand-row{margin-bottom:8px;}
+  body:not([data-current-tab="scan"]) header.hero{margin-bottom:14px;}
+  /* Palette : deux calmes (ivoire, pétrole), une qui réveille (terracotta) */
+  :root{--wake:#C75B39;}
+  .hero-kicker{color:var(--wake);}
+  .brand .ink{color:var(--ink);}
+  .scan-zone .btn-primary{background:var(--wake);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.25);}
+  .fold-summary::after{border-color:var(--wake);}
+  .greeting{color:var(--wake);}
+  .hero-cats li::before{background:var(--wake) !important;}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -775,21 +823,21 @@
 ]}]}
 </script>
 </head>
-<body>
+<body data-current-tab="scan">
 <div class="wrap">
   <header class="hero">
     <div class="brand-row"><div class="brand-left"><button class="avatar-btn" id="avatarBtn" aria-label="Mon avatar — toucher pour personnaliser" title="Personnaliser mon avatar"></button>
     <p class="brand"><span class="logo-wrap"><span class="ink">Klaro</span>.<svg class="logo-ellipse" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14.5 20.3 L16.5 18.5 L18.6 17.0 L20.9 15.7 L23.3 14.6 L25.8 13.6 L28.2 12.7 L30.7 11.8 L33.1 11.0 L35.6 10.4 L38.1 9.8 L40.7 9.4 L43.2 9.2 L45.8 9.0 L48.3 9.0 L50.8 9.0 L53.4 9.0 L55.9 8.9 L58.5 9.0 L61.2 9.2 L63.8 9.5 L66.3 10.0 L68.8 10.8 L71.2 11.8 L73.6 13.0 L75.8 14.3 L78.0 15.7 L80.1 17.1 L82.1 18.7 L84.1 20.3 L85.9 22.1 L87.6 24.0 L89.1 26.0 L90.4 28.1 L91.7 30.2 L92.8 32.4 L94.0 34.6 L95.1 36.8 L96.2 39.1 L97.2 41.5 L98.0 43.9 L98.6 46.3 L98.9 48.8 L99.0 51.4 L98.8 53.9 L98.4 56.4 L97.8 58.9 L97.2 61.3 L96.3 63.7 L95.3 66.1 L94.1 68.3 L92.7 70.5 L91.0 72.5 L89.2 74.3 L87.3 76.1 L85.3 77.7 L83.4 79.3 L81.4 80.9 L79.4 82.5 L77.4 84.0 L75.3 85.4 L73.1 86.8 L70.9 87.9 L68.5 88.9 L66.0 89.7 L63.5 90.4 L61.0 91.0 L58.4 91.6 L55.9 92.0 L53.3 92.3 L50.6 92.4 L48.0 92.3 L45.4 92.0 L42.9 91.4 L40.4 90.7 L38.0 89.9 L35.6 89.1 L33.2 88.3 L30.8 87.5 L28.4 86.6 L26.0 85.6 L23.7 84.6 L21.5 83.3 L19.3 82.0 L17.2 80.5 L15.2 78.9 L13.3 77.2 L11.4 75.4 L9.6 73.6 L7.9 71.6 L6.3 69.5 L5.0 67.3 L4.0 65.0 L3.2 62.5 L2.7 60.0 L2.4 57.5 L2.3 55.0 L2.2 52.6 L2.2 50.1 L2.2 47.6 L2.4 45.1 L2.8 42.7 L3.3 40.3 L4.1 37.9 L5.0 35.6 L6.0 33.3 L7.2 31.1 L8.3 28.8 L9.6 26.7 L11.0 24.5 L12.5 22.5 L14.2 20.5 L16.2 18.8 L18.3 17.3 L20.6 15.9 L23.0 14.8 L25.4 13.7 L27.9 12.8 L30.3 11.9 L32.8 11.1 L35.2 10.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><svg class="logo-handle" viewBox="0 0 100 100" aria-hidden="true"><path d="M8.6 8.0 L10.5 11.1 L14.5 14.2 L17.4 17.3 L19.5 20.4 L24.1 23.5 L27.5 26.6 L28.8 29.7 L32.5 32.8 L36.5 35.9 L38.6 39.0 L42.3 42.1 L46.0 45.2 L47.2 48.3 L50.8 51.4 L55.9 54.5 L57.7 57.6 L59.7 60.7 L64.1 63.8 L66.9 66.9 L69.8 70.0" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><circle cx="80" cy="80" r="17" fill="currentColor"/></svg><svg class="logo-spark" viewBox="0 0 100 100" aria-hidden="true"><path d="M40 8 L47 33 L72 40 L47 47 L40 72 L33 47 L8 40 L33 33 Z M82 4 L85 15 L96 18 L85 21 L82 32 L79 21 L68 18 L79 15 Z" fill="currentColor"/></svg></span></p></div>
     <a class="insta-pill" href="https://www.instagram.com/k_klaro.co/" target="_blank" rel="noopener noreferrer" aria-label="Suivre Klaro sur Instagram, compte k_klaro.co">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
-      @k_klaro.co sur Instagram</a>
+      @k_klaro.co</a>
     </div>
     <p class="greeting" id="greeting" hidden></p>
     <p class="hero-kicker">Décrypte l'étiquette. Comprends le produit.</p>
     <h1 class="hero-title">Le devant, c'est la pub. <span class="mark">Le dos, c'est l'info.</span></h1>
-    <p class="hero-sub">Klaro lit l'étiquette à ta place : <b>chaque ingrédient expliqué simplement</b> — ce qui est bénéfique, ce qui est à surveiller, et pourquoi.</p>
+    <p class="hero-sub">Scanne un produit, Klaro t'explique <b>chaque ingrédient en mots simples</b>.</p>
     <ul class="hero-cats" aria-label="Catégories de produits analysés"><li>Cosmétique</li><li>Alimentaire</li><li>Ménager</li><li>Bébé</li></ul>
-    <p class="hero-trust"><span>Gratuit</span><span>Sans inscription</span><span>Historique sur ton appareil</span></p>
+    <p class="hero-trust"><span>Gratuit, sans inscription</span></p>
   </header>
 
   <div class="scan-zone" id="scanZone">
@@ -814,7 +862,7 @@
     <div class="picker-list" id="pickerList"></div>
   </div>
 
-  <section class="how" id="howSection" aria-labelledby="howTitle">
+  <details class="how fold" id="howSection"><summary class="fold-summary"><span>Comment ça marche</span><span class="fold-hint">3 étapes, moins d'une minute</span></summary><div class="fold-body">
     <h2 class="how-slogan" id="howTitle">Comment ça <em>marche</em></h2>
     <p class="how-sub">Trois gestes, moins d'une minute, directement dans le rayon ou à la maison.</p>
     <div class="how-steps">
@@ -829,10 +877,10 @@
         <p>Garde tes produits, compare-les, et reviens quand tu veux : ton historique reste dans ton navigateur.</p></div></div>
     </div>
     <p class="how-note"><b>Gratuit, sans inscription.</b> Klaro est un outil d'information, pas un avis médical.</p>
-  </section>
+  </div></details>
 
 
-  <section class="example" id="exampleSection" aria-labelledby="exampleTitle">
+  <details class="example fold" id="exampleSection"><summary class="fold-summary"><span>Voir un exemple de fiche</span><span class="fold-hint">Ingrédient par ingrédient</span></summary><div class="fold-body">
     <div class="example-card">
       <span class="example-tag">Exemple de fiche</span>
       <h3 id="exampleTitle">Ce que Klaro te montre, ingrédient par ingrédient</h3>
@@ -841,7 +889,7 @@
       <div class="example-row"><span class="example-dot" style="background:var(--mid)"></span><div><b>Parfum — à surveiller</b><span>Un seul mot pour un mélange : certains composants peuvent sensibiliser les peaux réactives.</span></div></div>
       <div class="example-row"><span class="example-dot" style="background:var(--bad)"></span><div><b>E471 — origine à vérifier</b><span>Émulsifiant qui peut être d'origine animale ou végétale : Klaro te le signale quand ce n'est pas précisé.</span></div></div>
     </div>
-  </section>
+  </div></details>
   <div class="empty-state" id="emptyState">
     <svg viewBox="0 0 190 90" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <line x1="30" y1="52" x2="58" y2="36"/><line x1="58" y1="36" x2="86" y2="54"/><line x1="58" y1="36" x2="56" y2="72"/>
@@ -856,7 +904,7 @@
   <div id="addProductContainer"></div>
 
 
-  <section class="faq" id="faqSection" aria-labelledby="faqTitle">
+  <details class="faq fold" id="faqSection"><summary class="fold-summary"><span>Questions fréquentes</span><span class="fold-hint">Gratuit, sources, limites</span></summary><div class="fold-body">
     <h2 id="faqTitle">Questions fréquentes</h2>
     <details><summary>Klaro est-il gratuit et faut-il créer un compte ?</summary>
       <p>Oui, Klaro est gratuit et fonctionne sans inscription. Ton historique de scans reste uniquement dans ton navigateur.</p></details>
@@ -868,7 +916,7 @@
       <p>Non. Klaro est un outil d'information et de pédagogie. En cas de doute sur un produit ou un ingrédient, consulte un professionnel de santé.</p></details>
     <details><summary>Et si mon produit est introuvable ?</summary>
       <p>Photographie sa liste d'ingrédients pour l'analyser tout de suite, ou ajoute le produit pour aider les prochains utilisateurs.</p></details>
-  </section>
+  </div></details>
 
   <div class="history" id="historySection" style="display:none;">
     <div class="history-head">
@@ -901,7 +949,7 @@
     <div class="saved-list" id="savedList"></div>
   </div>
 
-  <div class="settings" id="settingsSection">
+  <details class="settings fold" id="settingsSection"><summary class="fold-summary"><span>Personnaliser Klaro</span><span class="fold-hint">Avatar, prénom, fond, décor</span></summary><div class="fold-body">
     <div class="history-head"><span class="history-title">Apparence</span></div>
     <p class="settings-note"><b>Personnalise Klaro :</b> choisis un fond, puis un décor — flocons, fleurs, feuilles ou soleil. En mode <b>Auto</b>, le décor suit les saisons. Ton choix est gardé sur ton appareil.</p>
     <div class="theme-row" id="themeRow"></div>
@@ -914,9 +962,9 @@
       <button id="prenomSave">Garder</button>
       <button id="prenomClear" class="ghost">Effacer</button>
     </div>
-  </div>
+  </div></details>
 
-  <div class="contact" id="contactSection">
+  <details class="contact fold" id="contactSection"><summary class="fold-summary"><span>Une question ?</span><span class="fold-hint">Écris-nous</span></summary><div class="fold-body">
     <div class="history-head"><span class="history-title">Une question ?</span></div>
     <p class="settings-note">Écris-nous, on répond dès que possible.</p>
     <div class="contact-form">
@@ -928,7 +976,7 @@
       <button class="btn-primary" id="ct_send">Envoyer</button>
       <p class="ct-note" id="ct_note"></p>
     </div>
-  </div>
+  </div></details>
 
   <div class="dict" id="dictSection" style="display:none;">
     <div class="dict-head">
@@ -947,7 +995,7 @@
     <div class="dict-list" id="dictList"></div>
   </div>
 
-  <div class="reviews" id="reviewsSection">
+  <details class="reviews fold" id="reviewsSection"><summary class="fold-summary"><span>Ton avis sur Klaro</span><span class="fold-hint">Note et commentaires</span></summary><div class="fold-body">
     <h3>Ton avis sur Klaro</h3>
     <div class="reviews-summary" id="reviewsSummary">Chargement des avis…</div>
     <div class="stars" id="starPicker">
@@ -961,7 +1009,7 @@
     <input type="text" id="reviewName" placeholder="Ton prénom (optionnel)" maxlength="40" aria-label="Ton prénom, optionnel" autocomplete="given-name">
     <button class="btn-submit" id="reviewSubmit">Envoyer mon avis</button>
     <div class="review-list" id="reviewList"></div>
-  </div>
+  </div></details>
 
   <footer>
     Données issues des bases collaboratives ouvertes Open Food Facts, Open Beauty Facts et Open Products Facts (licence ODbL). La couverture n'est pas exhaustive : un produit récent ou peu scanné peut être absent. Les seuils utilisés sont le repère nutritionnel officiel UE-UK, calculé pour 100 g. Ceci n'est pas un avis médical.
@@ -1016,9 +1064,13 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
       <span>Scanner</span>
     </button>
+    <button class="tab" data-tab="decouvrir">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+      <span>Découvrir</span>
+    </button>
     <button class="tab" data-tab="dico">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-      <span>Dictionnaire</span>
+      <span>Dico</span>
     </button>
     <button class="tab" data-tab="mes">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21.3l8.8-8.6a5 5 0 0 0 0-7.1z"/></svg>
@@ -2894,7 +2946,7 @@ function renderGreeting(){
   renderAvatarPicker(); renderGreeting();
   const btn=document.getElementById('avatarBtn');
   if(btn) btn.onclick=()=>{ const t=document.querySelector('[data-tab="profil"]'); if(t) t.click();
-    setTimeout(()=>{ const el=document.getElementById('settingsSection'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },80); };
+    setTimeout(()=>{ const el=document.getElementById('settingsSection'); if(el){ el.open=true; el.scrollIntoView({behavior:'smooth',block:'start'}); } },80); };
   const save=document.getElementById('prenomSave'), clear=document.getElementById('prenomClear'), inp=document.getElementById('prenomInput');
   if(save&&inp) save.onclick=()=>{ try{localStorage.setItem(PRENOM_KEY,inp.value.trim().slice(0,24));}catch(e){} renderGreeting(); };
   if(clear) clear.onclick=()=>{ try{localStorage.removeItem(PRENOM_KEY);}catch(e){} if(inp)inp.value=''; renderGreeting(); };
@@ -3174,10 +3226,11 @@ async function stopScanner(){
 
 // ---------- Onglets ----------
 const TAB_LAYOUT = {
-  scan:   ['scanZone', 'howSection', 'exampleSection', 'emptyState', 'reportContainer', 'addProductContainer', 'historySection', 'faqSection'],
-  dico:   ['dictSection'],
-  mes:    ['savedSection', 'quizSection'],
-  profil: ['profileSection', 'settingsSection', 'contactSection', 'reviewsSection', 'siteFooter']
+  scan:      ['scanZone', 'reportContainer', 'addProductContainer', 'historySection', 'emptyState'],
+  decouvrir: ['howSection', 'exampleSection', 'quizSection', 'faqSection'],
+  dico:      ['dictSection'],
+  mes:       ['savedSection'],
+  profil:    ['profileSection', 'settingsSection', 'contactSection', 'reviewsSection', 'siteFooter']
 };
 let currentTab = 'scan';
 
@@ -3202,10 +3255,12 @@ function buildTabs(){
 
 function showTab(key){
   currentTab = key;
+  document.body.dataset.currentTab = key;
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + key));
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === key));
   if(key === 'dico') renderDict();
-  if(key === 'mes'){ renderSaved(); renderCompareSelects(); renderQuiz(); }
+  if(key === 'mes'){ renderSaved(); renderCompareSelects(); }
+  if(key === 'decouvrir') renderQuiz();
   if(key === 'profil') renderProfile();
   window.scrollTo(0, 0);
 }
