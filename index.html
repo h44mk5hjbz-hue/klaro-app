@@ -1222,13 +1222,13 @@ const INGREDIENTS_DB = [
 
   // --- Cosmétique : à surveiller (pas toxique mais à utiliser avec discernement) ---
   { id:'silicone', label:'Silicones', status:'caution', aliases:['dimethicone','amodimethicone','cyclopentasiloxane','cyclotetrasiloxane','cyclohexasiloxane','dimethiconol','phenyl trimethicone','cyclomethicone'],
-    explain:"Ingrédients filmogènes qui lissent la texture. Pas toxiques selon les données actuelles, mais peu biodégradables et peuvent, chez certaines peaux, former un film occlusif qui bouche les pores." },
+    explain:"C'est le côté « peau de pêche » des crèmes : ça lisse et ça glisse, comme un filtre doux. Pas toxique selon les données actuelles, mais peu biodégradable, et sur certaines peaux ce petit film peut boucher les pores — un peu comme porter un imperméable en plein été." },
   { id:'sulfates', label:'Sulfates (SLS / SLES)', status:'caution', aliases:['sodium lauryl sulfate','sodium laureth sulfate','ammonium lauryl sulfate','ammonium laureth sulfate','sodium coco-sulfate','sodium coco sulfate'],
     explain:"Tensioactifs moussants puissants. Non toxiques mais peuvent irriter et assécher la peau ou le cuir chevelu en cas de peau sensible ou d'usage fréquent." },
   { id:'phenoxyethanol', label:'Phénoxyéthanol', status:'caution', aliases:['phenoxyethanol','phénoxyéthanol'],
-    explain:"Conservateur considéré comme sûr aux concentrations autorisées en Europe, mais déconseillé par précaution sur le siège des nourrissons, et peut irriter les peaux très sensibles." },
+    explain:"Le gardien du pot : il empêche les microbes de faire la fête dans ta crème. Sûr aux doses autorisées en Europe, mais par précaution on l'évite sur le siège des nourrissons, et les peaux très sensibles peuvent le trouver un peu piquant." },
   { id:'fragrance', label:'Parfum / Fragrance', status:'caution', aliases:['parfum','fragrance'],
-    explain:"Terme générique qui peut cacher des dizaines de composants non détaillés, parfois allergènes ou perturbateurs endocriniens (comme certains phtalates)." },
+    explain:"Un seul mot pour un mélange secret : derrière « parfum » peuvent se cacher des dizaines de composants non détaillés, un peu comme un plat « sauce du chef » sans la recette. Certains peuvent sensibiliser les peaux réactives." },
   // --- Produits ménagers / entretien : à éviter ou à surveiller ---
   { id:'ammonia', label:'Ammoniaque', status:'bad', aliases:['ammonia','ammoniaque','ammonium hydroxide'],
     explain:"Agent nettoyant puissant contre la graisse et les vitres. Irrite fortement les voies respiratoires et les yeux. DANGER si mélangé avec de l'eau de Javel : dégage un gaz toxique (chloramine) pouvant être mortel en espace fermé." },
@@ -1288,7 +1288,7 @@ const INGREDIENTS_DB = [
   { id:'salicylic_acid', label:'Acide salicylique', status:'caution', aliases:['salicylic acid','acide salicylique','bha '],
     explain:"Exfoliant qui pénètre les pores et réduit points noirs et acné. Efficace, mais peut irriter ou assécher la peau à trop forte concentration ou en usage trop fréquent." },
   { id:'niacinamide', label:'Niacinamide (vitamine B3)', status:'good', aliases:['niacinamide'],
-    explain:"Apaise la peau, régule le sébum et renforce la barrière cutanée. Bien toléré, y compris par les peaux sensibles." },
+    explain:"La vitamine B3, l'amie des peaux qui brillent trop ou rougissent vite : elle aide à calmer, à réguler le sébum (le gras naturel de la peau) et à renforcer le « mur » protecteur de la peau. En général bien tolérée, même par les peaux sensibles — mais plus n'est pas toujours mieux, inutile de viser des doses extrêmes." },
   { id:'hyaluronic_acid', label:'Acide hyaluronique', status:'good', aliases:['hyaluronic acid','acide hyaluronique','sodium hyaluronate'],
     explain:"Attire et retient l'eau dans la peau pour un effet hydratant. Très bien toléré. Nuance importante : seule la version « bas poids moléculaire » pénètre réellement les couches profondes de la peau — celle à « haut poids moléculaire » reste en surface (effet toujours utile, mais différent). Cette info n'est presque jamais précisée dans la liste d'ingrédients ; regarde plutôt la fiche produit de la marque si ce détail t'intéresse." },
   { id:'vitamin_c', label:'Vitamine C (acide ascorbique)', status:'good', aliases:['ascorbic acid','acide ascorbique'],
@@ -1298,9 +1298,9 @@ const INGREDIENTS_DB = [
   { id:'retinol', label:'Rétinol / Rétinal / Trétinoïne', status:'caution', aliases:['retinol','rétinol','retinal','rétinal','tretinoin','trétinoïne'],
     explain:"Dérivé de la vitamine A qui stimule le renouvellement cellulaire et réduit rides et acné. Efficace, mais peut irriter, assécher, et rend la peau plus sensible au soleil (protection solaire recommandée). Déconseillé pendant la grossesse. Nuance : son efficacité dépend fortement de sa concentration exacte et de sa stabilité (il se dégrade à la lumière et à l'air) — deux éléments que la liste d'ingrédients ne précise jamais ; un emballage opaque et hermétique est un bon indice de meilleure conservation." },
   { id:'ceramides', label:'Céramides', status:'good', aliases:['ceramide','céramide'],
-    explain:"Lipides qui renforcent la barrière cutanée naturelle et limitent la perte en eau. Très bien tolérés." },
+    explain:"Imagine le mur de briques de ta peau : les céramides, c'est le ciment entre les briques. Ils aident la peau à garder son eau et à rester confortable, comme après un hiver de chauffage à fond. Très bien tolérés en général." },
   { id:'glycerin', label:'Glycérine', status:'good', aliases:['glycerin','glycérine'],
-    explain:"Humectant qui attire l'eau vers la peau. Ingrédient courant, hydratant et sûr." },
+    explain:"Une petite éponge à eau : elle attire l'humidité vers la peau et l'aide à rester souple, un peu comme un verre d'eau pour une plante assoiffée. Courante, hydratante et sûre." },
   { id:'aha', label:'Acides glycolique / lactique (AHA)', status:'caution', aliases:['glycolic acid','acide glycolique','lactic acid','acide lactique'],
     explain:"Exfoliants qui affinent le grain de peau. Efficaces, mais peuvent irriter et augmenter la sensibilité au soleil à forte concentration." },
 
@@ -1710,9 +1710,9 @@ function contributedToProduct(row){
 async function searchByName(query){
   await chargerSupabase();
   const sources = [
-    { key:'off', label:'Alimentaire', url:`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=5` },
-    { key:'obf', label:'Cosmétique', url:`https://world.openbeautyfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=5` },
-    { key:'opf', label:'Autre', url:`https://world.openproductsfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=5` }
+    { key:'off', label:'Alimentaire', url:`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=10` },
+    { key:'obf', label:'Cosmétique', url:`https://world.openbeautyfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=10` },
+    { key:'opf', label:'Autre', url:`https://world.openproductsfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=10` }
   ];
 
   const attempts = await Promise.all(sources.map(async s => {
@@ -1729,17 +1729,29 @@ async function searchByName(query){
   }));
 
   let merged = [];
-  attempts.forEach(a => {
-    if(a.ok) a.products.forEach(p => merged.push({ source:a.key, product:p }));
-  });
-
-  // Recherche aussi dans notre propre base de produits ajoutés par les utilisateurs
+  // Notre propre base d'abord : produits vérifiés/ajoutés pour la Belgique,
+  // recherche par nom ET par marque (ex. « Nivea », « baume », « Action »).
   try{
-    const { data, error } = await sb.from('contributed_products').select('*').ilike('product_name', `%${query}%`).limit(5);
+    const q = query.replace(/[%_,()]/g, ' ').trim();
+    const { data, error } = await sb.from('contributed_products').select('*')
+      .or(`product_name.ilike.%${q}%,brand.ilike.%${q}%`).limit(30);
     if(!error && data){
       data.forEach(row => merged.push({ source:'user', product: contributedToProduct(row) }));
     }
   }catch(e){ /* ignore */ }
+
+  attempts.forEach(a => {
+    if(a.ok) a.products.forEach(p => merged.push({ source:a.key, product:p }));
+  });
+
+  // Dédoublonnage par nom + marque (évite les fiches en double)
+  const seen = new Set();
+  merged = merged.filter(r => {
+    const k = ((r.product.product_name || '') + '|' + (r.product.brands || '')).toLowerCase().trim();
+    if(!k || k === '|') return true;
+    if(seen.has(k)) return false;
+    seen.add(k); return true;
+  });
 
   const diagText = attempts.map(a => a.ok ? `${a.label} : ${a.products.length} résultat(s)` : `${a.label} : échec — ${a.diag}`).join(' · ');
   merged.diagText = diagText;
