@@ -1032,7 +1032,7 @@
     <p>Klaro est conçu pour fonctionner sans collecter tes données personnelles. Voici précisément ce qu'il en est.</p>
 
     <h4>Aucun compte, aucune inscription</h4>
-    <p>Tu peux utiliser Klaro sans créer de compte. Aucune adresse email, aucun mot de passe, aucun numéro de téléphone ne t'est demandé.</p>
+    <p>Tu peux utiliser Klaro sans créer de compte, sans mot de passe ni numéro de téléphone. Une adresse email n'est demandée que si tu choisis de nous écrire via le formulaire de contact, pour pouvoir te répondre.</p>
 
     <h4>Ton historique de scans</h4>
     <p>La liste de tes derniers produits consultés est enregistrée uniquement <b>dans ton navigateur, sur ton appareil</b>. Elle n'est jamais envoyée sur un serveur, et personne d'autre que toi ne peut y accéder. Tu peux l'effacer à tout moment avec le bouton « Effacer ».</p>
@@ -1197,7 +1197,7 @@ function ratingLabel(r){
 // status: 'bad' (à éviter / problème avéré ou fortement suspecté), 'caution' (à utiliser avec précaution / effet dose-dépendant), 'good' (bénéfique, bien toléré)
 const INGREDIENTS_DB = [
   // --- Cosmétique : à éviter ---
-  { id:'paraben', label:'Parabènes', status:'bad', aliases:['paraben','parabène','methylparaben','propylparaben','butylparaben'],
+  { id:'paraben', label:'Parabènes', status:'bad', aliases:['paraben','parabène','methylparaben','ethylparaben','propylparaben','butylparaben'],
     explain:"Conservateur qui empêche le développement de bactéries. Suspecté d'être un perturbateur endocrinien — c'est-à-dire une substance qui peut dérégler le fonctionnement normal des hormones du corps. Certains parabènes sont déjà interdits dans l'UE." },
   { id:'triclosan', label:'Triclosan', status:'bad', aliases:['triclosan'],
     explain:"Agent antibactérien. Suspecté perturbateur endocrinien et de favoriser la résistance aux antibiotiques. De plus en plus restreint en Europe." },
@@ -1212,7 +1212,7 @@ const INGREDIENTS_DB = [
   { id:'toluene', label:'Toluène', status:'bad', aliases:['toluene','toluène'], exclude:['toluene-2,5-diamine'],
     explain:"Solvant utilisé notamment dans les vernis à ongles. Neurotoxique en cas d'exposition répétée par inhalation, déconseillé pendant la grossesse." },
   { id:'hydroquinone', label:'Hydroquinone', status:'bad', aliases:['hydroquinone'],
-    explain:"Agent éclaircissant pour la peau, à concentration réglementée dans l'UE en raison de risques d'irritation sévère et de préoccupations à long terme." },
+    explain:"Agent éclaircissant interdit dans les cosmétiques dans l'Union européenne (sauf usage professionnel très encadré pour ongles artificiels), en raison de risques d'irritation sévère et de préoccupations à long terme. Si tu le vois sur une étiquette en Europe, prudence : le produit n'est probablement pas conforme." },
   { id:'homosalate_octocrylene', label:'Homosalate / Octocrylène', status:'bad', aliases:['homosalate','octocrylene','octocrylène'],
     explain:"Filtres UV chimiques suspectés perturbateurs endocriniens. L'octocrylène peut se dégrader avec le temps en une substance potentiellement problématique." },
   { id:'lilial', label:'Lilial (Butylphenyl Methylpropional)', status:'bad', aliases:['lilial','butylphenyl methylpropional'],
@@ -1285,7 +1285,7 @@ const INGREDIENTS_DB = [
     explain:"Efficace contre l'acné inflammatoire, mais peut assécher, irriter et décolorer les tissus (vêtements, serviettes)." },
 
   // --- Cosmétique : bons actifs ---
-  { id:'salicylic_acid', label:'Acide salicylique', status:'caution', aliases:['salicylic acid','acide salicylique','bha '],
+  { id:'salicylic_acid', label:'Acide salicylique', status:'caution', aliases:['salicylic acid','acide salicylique'],
     explain:"Exfoliant qui pénètre les pores et réduit points noirs et acné. Efficace, mais peut irriter ou assécher la peau à trop forte concentration ou en usage trop fréquent." },
   { id:'niacinamide', label:'Niacinamide (vitamine B3)', status:'good', aliases:['niacinamide'],
     explain:"La vitamine B3, l'amie des peaux qui brillent trop ou rougissent vite : elle aide à calmer, à réguler le sébum (le gras naturel de la peau) et à renforcer le « mur » protecteur de la peau. En général bien tolérée, même par les peaux sensibles — mais plus n'est pas toujours mieux, inutile de viser des doses extrêmes." },
@@ -1309,7 +1309,7 @@ const INGREDIENTS_DB = [
     explain:"Conservateurs de charcuterie évitant le botulisme. Peuvent former des nitrosamines, des composés cancérigènes, notamment à la cuisson. La charcuterie transformée est classée cancérigène avérée en partie à cause de ces additifs." },
   { id:'titanium_dioxide', label:'Dioxyde de titane (E171 / CI 77891)', status:'caution', aliases:['titanium dioxide','dioxyde de titane','e171','ci 77891'],
     explain:"En alimentaire (E171) : interdit dans l'Union Européenne depuis 2022, en raison d'inquiétudes sur sa capacité à endommager l'ADN. En cosmétique : autorisé comme filtre solaire minéral et pigment, bien toléré sur la peau ; il est en revanche déconseillé sous forme de spray ou de poudre, qui peuvent être inhalés." },
-  { id:'trans_fat', label:'Huiles partiellement hydrogénées (gras trans)', status:'bad', aliases:['huile partiellement hydrogénée','partially hydrogenated oil','hydrogenated vegetable oil'],
+  { id:'trans_fat', label:'Huiles partiellement hydrogénées (gras trans)', status:'bad', aliases:['huile partiellement hydrogénée','partially hydrogenated oil','partially hydrogenated vegetable oil'],
     explain:"Graisses artificielles qui augmentent le risque cardiovasculaire plus que les graisses saturées naturelles. Interdites ou très limitées dans plusieurs pays, dont la France depuis 2020." },
   { id:'potassium_bromate', label:'Bromate de potassium', status:'bad', aliases:['potassium bromate','bromate de potassium'],
     explain:"Agent de traitement de la farine, cancérigène possible, interdit dans l'Union Européenne." },
@@ -1498,7 +1498,7 @@ const INGREDIENTS_DB = [
     explain:"Épaississants d'origine végétale. Sans danger ; en grande quantité, ils peuvent provoquer des ballonnements." },
   { id:'e420_polyols', label:'Polyols (E420, E421, E965, E966, E967)', status:'caution', origin:'synthetique', aliases:['e420','e421','e965','e966','e967','sorbitol','mannitol','maltitol','lactitol','xylitol'],
     explain:"Édulcorants de masse peu caloriques. Au-delà d'une certaine quantité, ils provoquent ballonnements et effet laxatif : les étiquettes doivent le mentionner. Attention, le xylitol est toxique pour les chiens." },
-  { id:'e460_cellulose', label:'Celluloses (E460 à E468)', status:'good', origin:'vegetal', aliases:['e460','e461','e463','e464','e465','e466','e468','cellulose'],
+  { id:'e460_cellulose', label:'Celluloses (E460 à E468)', status:'good', origin:'vegetal', aliases:['e460','e461','e463','e464','e465','e468','cellulose'],
     explain:"Fibres végétales modifiées servant d'épaississants. Sans danger aux doses alimentaires." },
   { id:'e476_pgpr', label:'PGPR (E476)', status:'caution', origin:'vegetal', aliases:['e476','pgpr','polyricinoléate'],
     explain:"Émulsifiant des chocolats industriels, qui permet de réduire le beurre de cacao. Pas de risque sanitaire identifié, mais c'est le signe d'un chocolat de qualité plus basse." },
@@ -1540,8 +1540,8 @@ const INGREDIENTS_DB = [
     explain:"Substance produite par les abeilles, apaisante et nourrissante. Attention : allergène connu chez les personnes sensibles aux produits de la ruche." },
   { id:'cholesterol_skin', label:'Cholestérol (cosmétique)', status:'good', aliases:['cholesterol'],
     explain:"Avec les céramides et les acides gras, il compose le ciment de la barrière cutanée. Très utile sur peau sèche ou abîmée par le froid." },
-  { id:'lactic_acid', label:'Acide lactique', status:'good', aliases:['lactic acid','acide lactique'],
-    explain:"Exfoliant AHA plus doux que le glycolique, qui hydrate en même temps qu'il exfolie. Protection solaire recommandée le lendemain." },
+  { id:'lactic_acid', label:'Lactate de sodium', status:'good', aliases:['sodium lactate','lactate de sodium'],
+    explain:"Le cousin doux de l'acide lactique : il aide la peau à garder son eau, un peu comme la glycérine. On le trouve dans plein de crèmes hydratantes, y compris celles de pharmacie en Belgique. Bien toléré en général." },
   { id:'retinal', label:'Rétinal (rétinaldéhyde)', status:'caution', aliases:['retinal','retinaldehyde','rétinaldéhyde'],
     explain:"Forme de vitamine A plus puissante que le rétinol et plus rapide à agir. Efficace, mais plus irritante : introduction progressive, le soir, et protection solaire obligatoire." },
   { id:'ethylhexylglycerin', label:'Ethylhexylglycerin', status:'good', aliases:['ethylhexylglycerin'],
