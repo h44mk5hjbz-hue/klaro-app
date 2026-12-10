@@ -1206,7 +1206,21 @@ const THRESHOLDS_DRINK = {
   saturatedFat:  { low: 0.75, high: 2.5 },
   salt:          { low: 0.3,  high: 0.75 }
 };
+// Seuils BÉBÉ (pour 100 g) : un bébé n'est pas un petit adulte.
+// - Sel : très bas (reins immatures, < 1 g/jour avant 1 an) -> repère strict.
+// - Sucres totaux : le lactose du lait et les sucres des fruits comptent dans le total
+//   sans être des sucres ajoutés ; le vrai signal d'alerte, c'est le sucre AJOUTÉ
+//   dans la liste d'ingrédients (voir detectAddedSugar), à éviter avant 2 ans (OMS).
+// - Graisses : un bébé en a besoin pour son cerveau, on ne diabolise pas les lipides ;
+//   on surveille surtout les graisses saturées en excès.
+const THRESHOLDS_BABY = {
+  sugars:        { low: 10,  high: 20 },
+  fat:           { low: 15,  high: 25 },
+  saturatedFat:  { low: 3,   high: 6 },
+  salt:          { low: 0.1, high: 0.35 }
+};
 let IS_DRINK = false;
+let IS_BABY = false;
 
 function detectDrink(product){
   // Tags Open Food Facts sans préfixe de langue (en:crisps -> crisps)
@@ -1239,7 +1253,7 @@ function detectDrink(product){
 
 function rate(key, value){
   if(value === undefined || value === null || isNaN(value)) return null;
-  const t = (IS_DRINK ? THRESHOLDS_DRINK : THRESHOLDS)[key];
+  const t = (IS_BABY ? THRESHOLDS_BABY : IS_DRINK ? THRESHOLDS_DRINK : THRESHOLDS)[key];
   if(value <= t.low) return 'low';
   if(value >= t.high) return 'high';
   return 'mid';
@@ -1442,7 +1456,7 @@ const INGREDIENTS_DB = [
     explain:"Exhausteur de goût considéré sûr aux doses habituelles par les autorités sanitaires, mais certaines personnes rapportent des maux de tête après consommation, un lien encore débattu scientifiquement." },
   { id:'palm_oil_refined', label:'Huile de palme', status:'caution', aliases:['huile de palme','graisse de palme','palme','palm oil','palm fat','elaeis guineensis'],
     ctx:['alimentaire','cosmetique'], expliCosmetique:"Sur la peau, l'huile de palme (souvent écrite Elaeis guineensis) nourrit et donne de la consistance aux savons et baumes. Bien tolérée en général, parfois un peu riche pour les peaux à tendance acnéique. Le débat la concernant est surtout environnemental (déforestation) et alimentaire, pas cutané.",
-    explain:"À limiter, sans en faire un poison. L'huile de palme est riche en graisses saturées (environ la moitié) : de temps en temps, ce n'est pas un drame, mais on la retrouve partout — chips, biscuits, pâtes à tartiner, plats préparés — donc on en consomme vite beaucoup sans s'en rendre compte, ce qui n'aide ni le cœur ni le poids. S'ajoute le souci pour la planète : sa production a détruit beaucoup de forêts tropicales. Et quand elle est raffinée à très haute température, des substances indésirables peuvent se former (esters glycidyliques, 3-MCPD) : l'Europe les limite strictement dans les huiles raffinées. Quand tu peux choisir un produit du quotidien sans huile de palme, c'est le meilleur réflexe." },
+    explain:"À limiter, sans en faire un poison. L'huile de palme est riche en graisses saturées (environ la moitié) : de temps en temps, ce n'est pas un drame, mais on la retrouve partout — chips, biscuits, pâtes à tartiner, plats préparés — donc on en consomme vite beaucoup sans s'en rendre compte, ce qui n'aide ni le cœur ni le poids. S'ajoute le souci pour la planète : sa production a détruit beaucoup de forêts tropicales. Et quand elle est raffinée à très haute température, des substances indésirables peuvent se former (esters glycidyliques, 3-MCPD) : l'Europe les limite strictement dans les huiles raffinées. Quand tu peux choisir un produit du quotidien sans huile de palme, c'est le meilleur réflexe. Dans un lait infantile, sa présence est encadrée et les substances de raffinage sont limitées encore plus strictement pour les bébés : pas de panique, le choix d'un lait se discute avec le pédiatre." },
   { id:'maltodextrine', label:'Maltodextrine (sucre caché)', status:'caution', aliases:['maltodextrine','maltodextrin'],
     ctx:['alimentaire'],
     explain:"Le sucre qui ne dit pas son nom. La maltodextrine est une poudre tirée de l'amidon (maïs, blé, pomme de terre) qu'on met dans les chips, les sauces, les plats préparés ou les boissons sportives pour donner de la texture et du volume. Elle n'est pas toxique, mais elle fait monter la glycémie encore plus vite que le sucre de table (index glycémique très élevé, autour de 85 à 105). Résultat : fringales, coup de pompe, et un produit qui a l'air « sans sucre » alors qu'il agit comme du sucre. De temps en temps, pas de souci ; tous les jours sans le savoir, c'est à limiter, surtout si tu surveilles ton poids ou ta glycémie." },
@@ -2069,13 +2083,25 @@ async function fetchByBarcode(code){
   return null;
 }
 
+// Valeurs nutritionnelles vérifiées (pour 100 g) de produits bébé ajoutés à notre base,
+// qui ne stocke pas les nutriments : sans elles, les seuils bébé ne s'afficheraient pas.
+const NUTRIMENTS_BEBE_CONNUS = [
+  { motif:/cerelac.*gluten free/i, nutriments:{ 'energy-kcal_100g':430, fat_100g:11, 'saturated-fat_100g':1.0, sugars_100g:15, salt_100g:0.28 } },
+  { motif:/cerelac/i, nutriments:{ 'energy-kcal_100g':430, fat_100g:12, 'saturated-fat_100g':1.4, sugars_100g:26, salt_100g:0.30 } },
+  { motif:/petits légumes pommes de terre lieu/i, nutriments:{ fat_100g:1.7, 'saturated-fat_100g':0.2, sugars_100g:1.9, salt_100g:0.05 } },
+  { motif:/butternut carottes épeautre/i, nutriments:{ 'energy-kcal_100g':49, fat_100g:1.4, 'saturated-fat_100g':0.2, sugars_100g:2.8, salt_100g:0.04 } },
+  { motif:/fruit pocket compote pomme fraise/i, nutriments:{ sugars_100g:8.8 } }
+];
+
 // Convertit une ligne Supabase au même format que les produits Open Food/Beauty Facts, pour réutiliser le même code d'affichage
 function contributedToProduct(row){
+  const connu = NUTRIMENTS_BEBE_CONNUS.find(n => n.motif.test(row.product_name || ''));
   return {
     product_name: row.product_name,
     brands: row.brand || '',
     image_url: row.photo_url || '',
     ingredients_text: row.ingredients_text || '',
+    nutriments: connu ? connu.nutriments : undefined,
     categories_tags: row.category === 'baby' ? ['en:baby-foods'] : [],
     _contributedCategory: row.category
   };
@@ -2106,9 +2132,18 @@ async function searchByName(query){
   // Notre propre base d'abord : produits vérifiés/ajoutés pour la Belgique,
   // recherche par nom ET par marque (ex. « Nivea », « baume », « Action »).
   try{
-    const q = query.replace(/[%_,()]/g, ' ').trim();
+    // Noms tels qu'écrits sur les emballages : accents retirés, et noms arabes
+    // courants (ex. سيريلاك sur les boîtes Cerelac) traduits vers le nom latin.
+    const ALIAS_ARABE = { 'سيريلاك':'cerelac', 'نستله':'nestlé', 'بامبرز':'pampers', 'موستيلا':'mustela', 'هيب':'hipp', 'بلدينا':'blédina', 'حليب':'lait infantile', 'أطفال':'bébé', 'اطفال':'bébé' };
+    let q = query.replace(/[%_,()]/g, ' ').trim();
+    Object.keys(ALIAS_ARABE).forEach(ar => { q = q.split(ar).join(ALIAS_ARABE[ar]); });
+    const sansAccents = q.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const ACCENTS = { bledina:'blédina', bebe:'bébé', cereale:'céréale', cereales:'céréales', nestle:'nestlé', compote:'compote', lingettes:'lingettes' };
+    const avecAccents = sansAccents.toLowerCase().split(/\s+/).map(m => ACCENTS[m] || m).join(' ');
+    const variantes = [...new Set([query.replace(/[%_,()]/g, ' ').trim(), q, sansAccents, avecAccents])].filter(Boolean);
+    const conditions = variantes.flatMap(v => [`product_name.ilike.%${v}%`, `brand.ilike.%${v}%`]).join(',');
     const { data, error } = await sb.from('contributed_products').select('*')
-      .or(`product_name.ilike.%${q}%,brand.ilike.%${q}%`).limit(30);
+      .or(conditions).limit(30);
     if(!error && data){
       data.forEach(row => merged.push({ source:'user', product: contributedToProduct(row) }));
     }
@@ -2141,9 +2176,25 @@ function sourceLabel(source){
 }
 
 function isBabyFood(product){
-  const cats = (product.categories_tags || []).join(' ');
-  const name = nomProduit(product).toLowerCase();
-  return cats.includes('baby') || cats.includes('infant') || name.includes('bébé') || name.includes('bebe') || name.includes('nourrisson');
+  const cats = (product.categories_tags || []).join(' ').toLowerCase() + ' ' + String(product.categories || '').toLowerCase();
+  const name = (nomProduit(product) + ' ' + (product.brands || '')).toLowerCase();
+  if(cats.includes('baby') || cats.includes('infant') || cats.includes('nourrisson')) return true;
+  if(/bébé|bebe|nourrisson|cerelac|céréale biscuitée|cereale biscuitee|panade|petit pot|dès [0-9]+ mois|des [0-9]+ mois|[0-9]+ ?- ?[0-9]+ mois|blédina|bledina|babybio/.test(name)) return true;
+  return false;
+}
+
+// Sucre AJOUTÉ dans la liste d'ingrédients (à éviter avant 2 ans selon l'OMS) :
+// sucre, saccharose, sirops, dextrose, maltodextrine, caramel, miel, jus concentré…
+// Le lactose du lait et les sucres des fruits entiers ne sont pas des sucres ajoutés.
+function detectAddedSugar(ingredientsText){
+  const t = ' ' + String(ingredientsText || '').toLowerCase() + ' ';
+  const motifs = [
+    [/\bsucre\b/, 'sucre'], [/\bsaccharose\b/, 'saccharose'], [/\bsirop\b/, 'sirop'],
+    [/\bdextrose\b/, 'dextrose'], [/\bglucose\b/, 'glucose'], [/\bfructose\b/, 'fructose'],
+    [/\bmaltodextrine?\b/, 'maltodextrine'], [/\bcaramel\b/, 'caramel'], [/\bmiel\b/, 'miel'],
+    [/jus[^,)]*concentr/, 'jus concentré'], [/\bconcentré de jus\b/, 'concentré de jus']
+  ];
+  return motifs.filter(([re]) => re.test(t)).map(([, label]) => label);
 }
 
 function renderPicker(results){
@@ -2188,11 +2239,19 @@ const NUTRIENT_MESSAGES = {
   salt:         { low: null, mid: "Sel dans la moyenne.", high: "Très salé — au-delà du repère recommandé." }
 };
 
+const NUTRIENT_MESSAGES_BABY = {
+  sugars:       { low: "Sucres totaux bas pour un bébé — bon point.", mid: "Sucres totaux dans la moyenne pour un bébé : le lactose du lait et les fruits comptent dedans, ce n'est pas forcément du sucre ajouté.", high: "Sucres totaux élevés pour un bébé : vérifie surtout s'il y a un sucre ajouté dans les ingrédients (à éviter avant 2 ans). Le lactose du lait, lui, n'est pas un sucre ajouté." },
+  fat:          { low: "Graisses adaptées : un bébé a besoin de bonnes graisses pour son cerveau, on ne les diabolise pas.", mid: "Graisses un peu élevées pour un bébé, sans en faire un drame : l'important est la qualité des huiles.", high: "Beaucoup de graisses pour un bébé — à limiter au quotidien." },
+  saturatedFat: { low: "Peu de graisses saturées — bon point pour un bébé.", mid: "Graisses saturées dans la moyenne pour un bébé.", high: "Beaucoup de graisses saturées pour un bébé — à limiter." },
+  salt:         { low: "Sel très bas — parfait pour les reins d'un bébé.", mid: "Sel à surveiller pour un bébé : avant 1 an, moins de 1 g par jour au total, déjà apporté par le lait et les aliments.", high: "Trop de sel pour un bébé : ses reins ne sont pas prêts, et avant 1 an on reste sous 1 g par jour au total." }
+};
+
 function nutrientRow(label, value, unit, ratingKey){
   if(value === undefined || value === null) return '';
   const r = ratingKey ? rate(ratingKey, value) : null;
   const gauge = r ? `<span class="gauge ${r}"></span><span class="rating-tag">${ratingLabel(r)}</span>` : '';
-  const texte = (r && NUTRIENT_MESSAGES[ratingKey]) ? NUTRIENT_MESSAGES[ratingKey][r] : null;
+  const messages = IS_BABY ? NUTRIENT_MESSAGES_BABY : NUTRIENT_MESSAGES;
+  const texte = (r && messages[ratingKey]) ? messages[ratingKey][r] : null;
   const msg = texte ? `<div class="nutrient-msg ${r}">${texte}</div>` : '';
   return `<tr><td class="label">${label}${msg}</td><td class="value">${esc(value)} ${unit} ${gauge}</td></tr>`;
 }
@@ -2203,8 +2262,9 @@ function renderReport(source, product){
   saveToHistory(source, product);
   let needsIngredientsHelp = false;
   const n = product.nutriments || {};
-  const baby = source === 'off' && isBabyFood(product);
   const contexte = produitContexte(source, product);
+  const baby = contexte === 'alimentaire' && isBabyFood(product);
+  IS_BABY = baby;
   let html = `<div class="report">`;
 
   html += `<div class="report-head">
@@ -2212,19 +2272,24 @@ function renderReport(source, product){
     <div>
       <div class="rh-name">${esc(nomProduit(product) || 'Produit sans nom')}</div>
       <div class="rh-brand">${esc(product.brands || '')}</div>
-      <span class="badge">${contexte ? CTX_LABELS[contexte] : sourceLabel(source)}</span>
+      <span class="badge">${baby ? 'Alimentaire · Bébé' : contexte ? CTX_LABELS[contexte] : sourceLabel(source)}</span>
     </div>
   </div>`;
 
   if(baby){
-    html += `<div class="banner"><b>Aliment pour bébé détecté.</b> Les seuils ci-dessous sont calibrés pour un adulte. L'OMS recommande d'éviter tout sucre ajouté avant 2 ans, quelle que soit la valeur mesurée — regarde surtout la liste d'ingrédients pour repérer un sucre ajouté (sirop, jus concentré, sucre, dextrose…).</div>`;
+    const sucresAjoutes = detectAddedSugar(product.ingredients_text_fr || product.ingredients_text || '');
+    if(sucresAjoutes.length){
+      html += `<div class="banner"><b>Aliment pour bébé — seuils bébé appliqués.</b> Sucre ajouté repéré dans les ingrédients (${esc(sucresAjoutes.join(', '))}) : l'OMS recommande d'éviter tout sucre ajouté avant 2 ans. C'est le point à retenir sur cette fiche, plus que le total de sucres qui inclut aussi le lactose du lait.</div>`;
+    } else {
+      html += `<div class="banner"><b>Aliment pour bébé — seuils bébé appliqués.</b> Aucun sucre ajouté repéré dans la liste d'ingrédients : les sucres totaux ci-dessous viennent alors surtout du lactose du lait et des fruits, ce qui n'est pas la même chose. L'OMS recommande d'éviter tout sucre ajouté avant 2 ans.</div>`;
+    }
   }
 
-  IS_DRINK = detectDrink(product);
+  IS_DRINK = baby ? false : detectDrink(product);
   const unite = IS_DRINK ? 'ml' : 'g';
   if((source === 'off' || contexte === 'alimentaire') && n && Object.keys(n).length){
     html += `<div class="section-title">Valeurs nutritionnelles (pour 100 ${unite})</div>
-    ${IS_DRINK ? '<p class="nutri-note">Boisson : les seuils appliqués sont ceux des boissons, plus stricts que pour un aliment solide.</p>' : ''}
+    ${baby ? '<p class="nutri-note">Seuils bébé : sel très strict, sucres totaux lus avec le lactose du lait en tête, graisses adaptées au bébé sans les diaboliser.</p>' : IS_DRINK ? '<p class="nutri-note">Boisson : les seuils appliqués sont ceux des boissons, plus stricts que pour un aliment solide.</p>' : ''}
     <table class="nutri">
       ${nutrientRow('Énergie', n['energy-kcal_100g'], 'kcal', null)}
       ${nutrientRow('Glucides', n['carbohydrates_100g'], 'g', null)}
