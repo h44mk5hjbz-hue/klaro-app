@@ -1,4 +1,4 @@
-const CACHE_NAME = 'klaro-cache-v10-contextes';
+const CACHE_NAME = 'klaro-cache-v11-yad';
 const APP_SHELL = ['/', '/index.html', '/dictionnaire.html', '/privacy.html', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
