@@ -1209,12 +1209,31 @@ const THRESHOLDS_DRINK = {
 let IS_DRINK = false;
 
 function detectDrink(product){
-  const tags = (product.categories_tags || []).join(' ').toLowerCase();
-  const cats = (product.categories || '').toLowerCase();
+  // Tags Open Food Facts sans préfixe de langue (en:crisps -> crisps)
+  const tagList = (product.categories_tags || []).map(t => String(t).toLowerCase().replace(/^[a-z]{2}:/, ''));
+  const tags = tagList.join(' ');
+  // Retirer les catégories parentes génériques qui mélangent aliments ET boissons :
+  // « Aliments et boissons à base de végétaux » / « Plant-based foods and beverages »
+  // coiffent aussi les chips (Pringles) et ne doivent jamais suffire à dire « boisson ».
+  const cats = (product.categories || '').toLowerCase()
+    .replace(/aliments et boissons à base de végétaux/g, '')
+    .replace(/plant-based foods and beverages/g, '')
+    .replace(/aliments et boissons/g, '');
   const quantite = (product.quantity || '').toLowerCase();
   const portion = (product.serving_size || '').toLowerCase();
-  if(/beverage|boisson|drink|jus|juice|soda|water|eaux|milk|lait|cafe|café|coffee|the-glace|smoothie|biere|vin/.test(tags + ' ' + cats)) return true;
-  if(/\d\s*(ml|cl|l)\b/.test(quantite) || /\d\s*ml\b/.test(portion)) return true;
+  const texte = tags + ' ' + cats;
+  // Catégories boisson spécifiques exactes (yaourt à boire, soda…) avant les solides
+  const tagsBoisson = ['beverages','drinks','carbonated-drinks','sodas','fruit-juices','vegetable-juices','juices','waters','mineral-waters','spring-waters','milks','flavoured-milks','flavored-milks','plant-based-beverages','plant-based-milks','alcoholic-beverages','beers','wines','ciders','spirits','iced-teas','energy-drinks','sports-drinks','smoothies','milkshakes','drinking-yogurts','lemonades','colas','hot-beverages'];
+  if(tagList.some(t => tagsBoisson.includes(t))) return true;
+  // 1) Solides évidents d'abord : snacks, chips, biscuits, céréales… toujours pour 100 g
+  if(/(^|[\s,\-])(snacks?|crisps?|chips|frites|biscuits?|cookies?|gâteaux?|cereals?|céréales|pasta|pâtes|rice|riz|bread|pain|cheeses?|fromages?|chocolates?|chocolats?|confectioner\w*|bonbons?|nuts|ice-creams?|glaces?|yogurts?|yaourts?|meats?|viandes?|fish|poissons?|soups?|soupes?|vinegars?|vinaigres?|oils?|huiles?)([\s,\-]|$)/.test(texte)) return false;
+  // Quantité en grammes/kilos sans volume : solide (ex. Pringles 165 g, portion 30 g)
+  const enGrammes = /\d\s*(g|kg)\b/.test(quantite) || /\d\s*(g|kg)\b/.test(portion);
+  const enVolume = /\d\s*(ml|cl|l)\b/.test(quantite) || /\d\s*ml\b/.test(portion);
+  // 2) Vraies boissons : catégories spécifiques exactes, jamais un mot isolé dans une catégorie parente
+  if(/(^|[\s,\-])(boissons?|sodas?|limonades?|colas?|smoothies?|bières?|vins?|jus de|eau minérale|eau de source|thé glacé|café glacé)([\s,\-]|$)/.test(cats)) return true;
+  // 3) Volume seul (ml/cl/l) sans poids : boisson ; sinon par défaut solide
+  if(enVolume && !enGrammes) return true;
   return false;
 }
 
