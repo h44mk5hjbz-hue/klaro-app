@@ -1460,7 +1460,7 @@ const INGREDIENTS_DB = [
   { id:'maltodextrine', label:'Maltodextrine (sucre caché)', status:'caution', aliases:['maltodextrine','maltodextrin'],
     ctx:['alimentaire'],
     explain:"Le sucre qui ne dit pas son nom. La maltodextrine est une poudre tirée de l'amidon (maïs, blé, pomme de terre) qu'on met dans les chips, les sauces, les plats préparés ou les boissons sportives pour donner de la texture et du volume. Elle n'est pas toxique, mais elle fait monter la glycémie encore plus vite que le sucre de table (index glycémique très élevé, autour de 85 à 105). Résultat : fringales, coup de pompe, et un produit qui a l'air « sans sucre » alors qu'il agit comme du sucre. De temps en temps, pas de souci ; tous les jours sans le savoir, c'est à limiter, surtout si tu surveilles ton poids ou ta glycémie." },
-  { id:'phosphates', label:'Phosphates ajoutés (E338-E343, E450-E452)', status:'caution', aliases:['e338','e339','e340','e341','e343','e450','e451','e452','acide phosphorique','phosphoric acid'],
+  { id:'phosphates', label:'Phosphates ajoutés (E338-E343, E450-E452)', status:'caution', aliases:['diphosphates','diphosphate','e338','e339','e340','e341','e343','e450','e451','e452','acide phosphorique','phosphoric acid'],
     ctx:['alimentaire','cosmetique','menager'], statusCosmetique:"good", expliCosmetique:"Sur la peau, l'acide phosphorique sert en quantité infime à régler le pH de la formule, neutralisé au final. À cette dose, généralement bien toléré : rien à voir avec les phosphates ajoutés aux sodas et charcuteries qu'on avale.", expliMenager:"Dans un produit ménager ou une lessive, les phosphates adoucissaient l'eau et boostaient le nettoyage, mais ils nourrissent les algues dans les rivières : ils sont très limités dans les lessives en Europe. Ceux qui restent dans certains produits professionnels partent directement dans l'eau de rinçage.",
     explain:"Utilisés comme acidifiants dans les sodas et comme correcteurs de texture dans la charcuterie et le fromage fondu. Une consommation excessive et répétée est associée par certaines études à un risque cardiovasculaire et rénal accru, en particulier chez les personnes ayant déjà une fonction rénale fragile." },
   { id:'tbhq', label:'TBHQ (E319)', status:'caution', aliases:['tbhq','e319','tertiary butylhydroquinone'],
@@ -1524,7 +1524,7 @@ const INGREDIENTS_DB = [
     explain:"Actif végétal présenté comme une alternative douce au rétinol, moins irritant. Les premières études sont encourageantes, mais encore peu nombreuses." },
   { id:'peptides', label:'Peptides', status:'good', aliases:['peptide','palmitoyl tripeptide','palmitoyl tetrapeptide','acetyl hexapeptide','copper tripeptide'],
     ctx:['cosmetique'],
-    explain:"Petites chaînes d'acides aminés qui peuvent soutenir la fermeté de la peau. Bien tolérés. Leur efficacité varie beaucoup selon le peptide et sa concentration, jamais indiquée sur l'étiquette." },
+    explain:"De petits bouts de protéines, comme des messages courts envoyés à la peau : certains peptides sont étudiés pour soutenir la fermeté, un peu comme un rappel poli plutôt qu'un ordre. Bien tolérés en général. Le hic : l'étiquette ne dit ni lequel fait vraiment le travail, ni à quelle dose — « peptide » sur le pot ne garantit donc pas l'effet promis sur l'affiche." },
   { id:'shea', label:'Beurre de karité', status:'good', aliases:['butyrospermum parkii','shea butter','beurre de karité'],
     ctx:['cosmetique','alimentaire'], statusAlimentaire:"caution", expliAlimentaire:"Dans un aliment, le beurre de karité est une graisse végétale utilisée par exemple dans certains chocolats, comme alternative au beurre de cacao. Riche en graisses saturées, comme un beurre : à consommer avec la même modération, sans en faire un drame.",
     explain:"Très nourrissant, parfait pour les peaux sèches et les cheveux secs ou crépus. Sur une peau grasse ou à tendance acnéique, il peut être trop riche." },
@@ -1700,13 +1700,13 @@ const INGREDIENTS_DB = [
     explain:"C'est la vitamine C, la même que dans les oranges, ajoutée ici comme antioxydant : elle empêche par exemple une compote ou un jus de brunir trop vite, comme le filet de citron sur une pomme coupée. Aux doses utilisées dans les aliments, elle est généralement bien tolérée ; de très grosses doses peuvent surtout déranger l'estomac. Petit bémol connu : associée à des benzoates (E210 à E213) dans une boisson exposée à la chaleur ou à la lumière, elle peut contribuer à former du benzène, une substance cancérigène — c'est cette association, pas la vitamine C seule, qui pose question." },
   { id:'e306_tocos', label:'Tocophérols (E306 à E309)', status:'good', origin:'vegetal', aliases:['e306','e307','e308','e309','tocophérol','tocophérols','tocopherol'],
     ctx:['alimentaire'],
-    explain:"Vitamine E, antioxydant naturel qui empêche les graisses de rancir. Très bien toléré." },
+    explain:"La vitamine E, antioxydant qui protège les huiles du rancissement : c'est le garde du corps des graisses, par exemple dans une huile ou des céréales. Très bien tolérée aux doses alimentaires. Elle ne rend pas un produit « sain » à elle toute seule, elle évite juste qu'il tourne avant l'heure." },
   { id:'e322_lecithines', label:'Lécithines (E322)', status:'good', origin:'vegetal', aliases:['e322','lécithine','lecithin'],
     ctx:['alimentaire','cosmetique'], expliCosmetique:"Sur la peau, la lécithine, souvent de soja ou de tournesol, aide l'eau et les huiles de la crème à rester mélangées et adoucit la peau. Bien tolérée ; à signaler seulement en cas d'allergie au soja ou à l'œuf.",
     explain:"Émulsifiant le plus souvent issu du soja ou du tournesol, parfois du jaune d'œuf. Généralement bien toléré aux doses alimentaires. À signaler aux personnes allergiques au soja ou à l'œuf." },
 
   // ---- Texture ----
-  { id:'e410_gommes', label:'Gommes végétales (E410, E412, E415, E417)', status:'good', origin:'vegetal', aliases:['e410','e412','e415','e417','gomme de guar','gomme xanthane','gomme de caroube','xanthan gum','guar gum'],
+  { id:'e410_gommes', label:'Gommes végétales (E410, E412, E415, E417)', status:'good', origin:'vegetal', aliases:['e410','e412','e415','e417','gomme de guar','gomme guar','gomme xanthane','gomme de caroube','xanthan gum','guar gum'],
     ctx:['alimentaire','cosmetique'], expliCosmetique:"Sur la peau ou les cheveux, la gomme xanthane et la gomme de guar épaississent les gels et donnent une texture glissante agréable, par exemple dans les soins bouclés. Bien tolérées en application ; les ballonnements dont on parle concernent les grandes quantités avalées.",
     explain:"Épaississants d'origine végétale, généralement bien tolérés aux doses alimentaires ; en grande quantité, ils peuvent provoquer des ballonnements." },
   { id:'e420_polyols', label:'Polyols (E420, E421, E965, E966, E967)', status:'caution', origin:'synthetique', aliases:['e420','e421','e965','e966','e967','sorbitol','mannitol','maltitol','lactitol','xylitol'],
@@ -1720,7 +1720,7 @@ const INGREDIENTS_DB = [
     explain:"Émulsifiant des chocolats industriels, qui permet de réduire le beurre de cacao. Aucun risque sanitaire particulier identifié aux doses autorisées, mais c'est souvent le signe d'un chocolat de qualité plus basse." },
   { id:'e500_bicarbonates', label:'Bicarbonates (E500 à E504)', status:'good', origin:'synthetique', aliases:['e500','e501','e503','e504','bicarbonate'],
     ctx:['alimentaire','cosmetique','menager'], statusCosmetique:"caution", expliCosmetique:"Sur la peau ou les dents, le bicarbonate sert d'abrasif doux ou de déodorant naturel, mais son pH alcalin peut irriter et dessécher à force d'usage, et fragiliser l'émail s'il est frotté fort tous les jours. Occasionnel et doux, oui ; en gommage quotidien, non.", expliMenager:"À la maison, le bicarbonate nettoie, désodorise le frigo et débouche en douceur avec du vinaigre. Peu toxique et bon marché ; il peut ternir l'aluminium et rayer les surfaces fragiles si on frotte fort.",
-    explain:"Poudres levantes classiques, généralement bien tolérées aux doses alimentaires." },
+    explain:"Le bicarbonate de soude et ses cousins : dans un cake, ils réagissent avec l'acidité (yaourt, citron) et fabriquent des bulles qui font lever la pâte, comme une mini-limonade dans le four. Généralement bien tolérés aux doses alimentaires ; en excès, le goût devient savonneux, ton gâteau te le fera savoir." },
   { id:'e551_silice', label:'Silice (E551, Silica)', status:'good', origin:'synthetique', aliases:['e551','dioxyde de silicium','silica','hydrated silica'],
     ctx:['cosmetique','alimentaire'], expliCosmetique:"Sur la peau, la silice (Silica) est une poudre minérale inerte qui matifie, épaissit ou sert d'abrasif doux dans les dentifrices. Généralement très bien tolérée ; seule précaution, éviter d'inhaler une poudre libre.", expliAlimentaire:"Dans un aliment, la silice (E551) est un antiagglomérant qui empêche les poudres et épices de faire des grumeaux. Généralement bien tolérée par ingestion aux doses utilisées ; la précaution concerne la poudre qu'on respire, pas celle qu'on avale en quantité minuscule.",
     explain:"En cosmétique : poudre minérale inerte qui matifie, épaissit ou sert d'abrasif doux dans les dentifrices, généralement très bien tolérée sur la peau. En alimentaire : antiagglomérant des poudres et épices, généralement bien toléré par ingestion aux doses utilisées. Seule précaution : éviter d'inhaler une poudre libre." },
@@ -1814,7 +1814,7 @@ const INGREDIENTS_DB = [
     explain:"Utilisé contre l'acné et les rougeurs. Efficace, mais desséchant et à l'odeur marquée. À réserver aux zones concernées." },
   { id:'polyglyceryl', label:'Polyglycéryl (émulsifiants doux)', status:'good', aliases:['polyglyceryl-3','polyglyceryl-4','polyglyceryl-6','polyglyceryl-10'],
     ctx:['cosmetique','alimentaire'], statusAlimentaire:"caution", aliasesAlimentaire:['e475','polyglycérol','esters polyglycériques'], expliAlimentaire:"Dans un aliment, les esters polyglycériques (E475) sont des émulsifiants qui aident l'eau et la graisse à cohabiter, par exemple dans des margarines ou des crèmes glacées. Aux doses autorisées, aucun risque particulier n'a été identifié, mais leur origine peut être animale sans que l'étiquette le précise.",
-    explain:"Émulsifiants d'origine végétale, alternative douce aux PEG. Bien tolérés et biodégradables." },
+    explain:"Des émulsifiants souvent d'origine végétale qui aident l'eau et l'huile à cohabiter dans une crème, comme un médiateur entre deux colocataires fâchés. Alternative plus douce aux PEG, bien tolérés et biodégradables. Leur présence ne dit rien du reste de la formule : c'est un ingrédient, pas un certificat." },
   { id:'citric_acid', label:'Acide citrique (E330)', status:'good', origin:'synthetique', aliases:['citric acid','acide citrique','e330'],
     ctx:['alimentaire','cosmetique','menager'], labelCosmetique:'Acide citrique', labelMenager:'Acide citrique (détartrant)', statusMenager:'caution',
     expliCosmetique:"Sur la peau, l'acide citrique, celui du citron, sert surtout à régler le pH de la formule pour qu'elle soit douce et stable, en quantité minuscule. Bien toléré à cette dose ; ce n'est pas un exfoliant comme les AHA, malgré son nom d'acide.",
@@ -1841,6 +1841,12 @@ const INGREDIENTS_DB = [
   { id:'bronopol', label:'2-Bromo-2-nitropropane-1,3-diol (bronopol)', status:'caution', aliases:['2-bromo-2-nitropropane-1,3-diol','bronopol'],
     ctx:['menager','cosmetique'], expliCosmetique:"Conservateur anti-bactérien ancien, encore présent dans certains cosmétiques à faible dose. Il peut libérer du formaldéhyde et, en présence de certaines amines, former des nitrosamines : c'est pour ça que son usage est encadré en Europe. Sur une peau sensible ou réactive, mieux vaut l'éviter quand des alternatives existent.",
     explain:"Un conservateur anti-bactérien des lingettes et nettoyants ménagers. Il peut libérer du formaldéhyde, un irritant et allergène connu, surtout quand le produit vieillit ou chauffe. Rince les surfaces en contact avec la peau, la nourriture ou les affaires de bébé, et ne laisse pas un paquet de lingettes ouvert au soleil pendant des mois." },
+  { id:'ubiquinone_q10', label:'Ubiquinone (coenzyme Q10)', status:'good', aliases:['ubiquinone','coenzyme q10','co-enzyme q10'],
+    ctx:['cosmetique'],
+    explain:"Le fameux Q10 des crèmes « anti-âge » : notre peau en fabrique naturellement, et il aide les cellules à produire leur énergie, un peu comme une petite batterie. En crème, c'est un antioxydant bien toléré qui peut soutenir l'éclat et la fermeté en surface. Il ne remonte pas le temps — aucun pot ne le fait — et son effet dépend de la dose, jamais indiquée sur l'étiquette." },
+  { id:'zeolites', label:'Zéolites', status:'caution', aliases:['zéolites','zéolite','zeolites','zeolite'],
+    ctx:['menager'],
+    explain:"Des minéraux poreux utilisés dans les lessives et détachants pour piéger le calcaire de l'eau, comme de minuscules éponges à ions : l'eau devient plus douce et le détergent travaille mieux. Ils remplacent en partie les phosphates, plus problématiques pour les rivières. Concentrés en poudre, ils peuvent irriter les yeux et les voies respiratoires : on dose sans faire de nuage, et on garde le paquet loin des enfants." },
 ];
 
 // Combinaisons d'ingrédients à surveiller quand elles sont cumulées (indépendant du dosage exact, jamais communiqué par les marques)
@@ -2162,7 +2168,15 @@ async function searchByName(query){
     const ACCENTS = { bledina:'blédina', bebe:'bébé', cereale:'céréale', cereales:'céréales', nestle:'nestlé', compote:'compote', lingettes:'lingettes' };
     const avecAccents = sansAccents.toLowerCase().split(/\s+/).map(m => ACCENTS[m] || m).join(' ');
     const variantes = [...new Set([query.replace(/[%_,()]/g, ' ').trim(), q, sansAccents, avecAccents])].filter(Boolean);
-    const conditions = variantes.flatMap(v => [`product_name.ilike.%${v}%`, `brand.ilike.%${v}%`]).join(',');
+    // Recherche par mots : « cookies Delhaize » doit trouver « Mini cookies au
+    // chocolat Delhaize » même si les mots ne se suivent pas dans le nom.
+    const conditions = variantes.flatMap(v => {
+      const mots = v.split(/\s+/).filter(Boolean);
+      const parMot = mots.length > 1
+        ? ['and(' + mots.map(m => `or(product_name.ilike.%${m}%,brand.ilike.%${m}%)`).join(',') + ')']
+        : [];
+      return [...parMot, `product_name.ilike.%${v}%`, `brand.ilike.%${v}%`];
+    }).join(',');
     const { data, error } = await sb.from('contributed_products').select('*')
       .or(conditions).limit(30);
     if(!error && data){
