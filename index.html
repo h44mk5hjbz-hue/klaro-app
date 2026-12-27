@@ -204,6 +204,39 @@
     margin:0 24px 4px;padding:13px 16px;border-radius:14px;background:var(--surface-2);
     border:1px dashed var(--line);font-size:0.84rem;color:var(--text-dim);line-height:1.6;
   }
+  /* Compte (inscription facultative hors questionnaire) */
+  .cpt{
+    margin-top:18px;padding:16px 18px;border-radius:16px;
+    background:var(--surface-2);border:1px solid var(--line);
+  }
+  .cpt-head{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.95rem;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .cpt-opt{
+    font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;
+    color:var(--text-dim);border:1px solid var(--line);border-radius:20px;padding:1px 8px;
+  }
+  .cpt-mail{font-size:0.88rem;font-weight:600;margin:6px 0 0;}
+  .cpt-note{font-size:0.84rem;color:var(--text-dim);line-height:1.6;margin:7px 0 0;}
+  .cpt-form{margin-top:12px;display:flex;flex-direction:column;gap:9px;}
+  .cpt-form input{
+    width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;
+    background:var(--surface);color:var(--text);font-family:inherit;font-size:0.92rem;
+  }
+  .cpt-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;}
+  .cpt-btn{
+    background:var(--accent);color:#fff;border:none;border-radius:11px;
+    padding:12px 18px;font-family:inherit;font-weight:600;font-size:0.9rem;cursor:pointer;
+  }
+  .cpt-btn:disabled{opacity:0.55;}
+  .cpt-link{
+    background:none;border:none;padding:0;color:var(--accent);
+    font-family:inherit;font-size:0.86rem;font-weight:600;cursor:pointer;
+  }
+  .cpt-msg{font-size:0.82rem;color:var(--bad);margin:8px 0 0;min-height:1em;line-height:1.5;}
+  .cpt-msg.ok{color:var(--good);}
+
   .perso-invite button{
     display:block;margin-top:8px;background:none;border:none;padding:0;
     color:var(--accent);font-family:inherit;font-size:0.84rem;font-weight:600;cursor:pointer;
@@ -3287,15 +3320,195 @@ function pfActiveQuestions(draft){
   return PF_QUESTIONS.filter(q => !q.need || obj.includes(q.need));
 }
 
+/* ============================================================
+   COMPTE — inscription facultative
+   Sans compte, l'application fonctionne exactement comme avant : le profil
+   reste sur le téléphone. Le compte sert à le retrouver sur un autre appareil.
+   ============================================================ */
+
+let compteUser = null;
+
+async function compteCharger(){
+  try{
+    const { data } = await sb.auth.getSession();
+    compteUser = data && data.session ? data.session.user : null;
+  }catch(e){ compteUser = null; }
+  return compteUser;
+}
+
+// Envoie le profil local vers le compte.
+async function compteEnvoyer(){
+  if(!compteUser) return false;
+  const pf = readProfile();
+  if(!pf) return false;
+  try{
+    const { error } = await sb.from('user_profiles')
+      .upsert({ user_id: compteUser.id, profile: pf, updated_at: new Date().toISOString() },
+              { onConflict: 'user_id' });
+    return !error;
+  }catch(e){ return false; }
+}
+
+// Récupère le profil enregistré sur le compte.
+async function compteRecuperer(){
+  if(!compteUser) return null;
+  try{
+    const { data } = await sb.from('user_profiles')
+      .select('profile').eq('user_id', compteUser.id).maybeSingle();
+    return data ? data.profile : null;
+  }catch(e){ return null; }
+}
+
+function blocCompte(obligatoire){
+  if(compteUser){
+    return `<div class="cpt">
+      <div class="cpt-head">Mon compte</div>
+      <p class="cpt-mail">${esc(compteUser.email || '')}</p>
+      <p class="cpt-note">Ton profil est sauvegardé sur ton compte. Tu le retrouveras sur tes autres appareils.</p>
+      <div class="cpt-actions">
+        <button class="cpt-btn" id="cptSync">Sauvegarder maintenant</button>
+        <button class="cpt-link" id="cptOut">Se déconnecter</button>
+      </div>
+      <p class="cpt-msg" id="cptMsg"></p>
+    </div>`;
+  }
+  const tete = obligatoire
+    ? `<div class="cpt-head">Créer mon compte</div>
+       <p class="cpt-note">Une adresse e-mail et un mot de passe, rien d'autre. Ton profil est enregistré sur ton compte et te suit sur tes appareils. Tu peux le supprimer quand tu veux.</p>`
+    : `<div class="cpt-head">Déjà un compte Klaro ?</div>
+       <p class="cpt-note">Connecte-toi pour retrouver le profil que tu avais enregistré.</p>`;
+  return `<div class="cpt">
+    ${tete}
+    <div class="cpt-form" id="cptForm" hidden>
+      <input type="email" id="cptEmail" placeholder="ton@email.com" autocomplete="email">
+      <input type="password" id="cptPwd" placeholder="Mot de passe (8 caractères minimum)" autocomplete="current-password">
+      <button class="cpt-btn" id="cptGo">Continuer</button>
+      <p class="cpt-msg" id="cptMsg"></p>
+    </div>
+    <div class="cpt-actions" id="cptChoix">
+      <button class="cpt-btn" id="cptNew">Créer un compte</button>
+      <button class="cpt-link" id="cptHas">J'ai déjà un compte</button>
+    </div>
+  </div>`;
+}
+
+function wireCompte(){
+  const msg = () => document.getElementById('cptMsg');
+  const dire = (t, ok) => { const m = msg(); if(m){ m.textContent = t; m.className = 'cpt-msg' + (ok ? ' ok' : ''); } };
+
+  const sync = document.getElementById('cptSync');
+  if(sync) sync.onclick = async () => {
+    sync.disabled = true; dire('Sauvegarde…');
+    const ok = await compteEnvoyer();
+    sync.disabled = false;
+    dire(ok ? 'Profil sauvegardé.' : "La sauvegarde n'a pas abouti. Réessaie plus tard.", ok);
+  };
+
+  const out = document.getElementById('cptOut');
+  if(out) out.onclick = async () => {
+    try{ await sb.auth.signOut(); }catch(e){}
+    compteUser = null;
+    renderProfile();
+  };
+
+  let mode = 'new';
+  const ouvrir = m => {
+    mode = m;
+    const f = document.getElementById('cptForm');
+    const c = document.getElementById('cptChoix');
+    if(f) f.hidden = false;
+    if(c) c.style.display = 'none';
+    const go = document.getElementById('cptGo');
+    if(go) go.textContent = m === 'new' ? 'Créer mon compte' : 'Me connecter';
+    const p = document.getElementById('cptPwd');
+    if(p) p.setAttribute('autocomplete', m === 'new' ? 'new-password' : 'current-password');
+    const e = document.getElementById('cptEmail');
+    if(e) e.focus();
+  };
+  const bNew = document.getElementById('cptNew');
+  const bHas = document.getElementById('cptHas');
+  if(bNew) bNew.onclick = () => ouvrir('new');
+  if(bHas) bHas.onclick = () => ouvrir('has');
+
+  const go = document.getElementById('cptGo');
+  if(go) go.onclick = async () => {
+    const email = (document.getElementById('cptEmail').value || '').trim();
+    const pwd = document.getElementById('cptPwd').value || '';
+    if(!email || email.indexOf('@') === -1){ dire('Vérifie ton adresse e-mail.'); return; }
+    if(pwd.length < 8){ dire('Le mot de passe doit faire au moins 8 caractères.'); return; }
+    go.disabled = true; dire(mode === 'new' ? 'Création…' : 'Connexion…');
+    try{
+      const res = mode === 'new'
+        ? await sb.auth.signUp({ email, password: pwd })
+        : await sb.auth.signInWithPassword({ email, password: pwd });
+      go.disabled = false;
+      if(res.error){
+        dire(mode === 'new'
+          ? "La création n'a pas abouti. Cette adresse a peut-être déjà un compte."
+          : "Identifiants incorrects.");
+        return;
+      }
+      if(!res.data.session){
+        dire("Compte créé. Ouvre le lien de confirmation reçu par e-mail, puis connecte-toi.", true);
+        return;
+      }
+      compteUser = res.data.session.user;
+      const local = readProfile();
+      const distant = await compteRecuperer();
+      if(distant && !local){
+        writeProfile(distant);
+      } else if(distant && local && JSON.stringify(distant) !== JSON.stringify(local)){
+        if(confirm("Un profil est déjà enregistré sur ce compte. Le récupérer et remplacer celui de ce téléphone ?")){
+          writeProfile(distant);
+        } else {
+          await compteEnvoyer();
+        }
+      } else if(local){
+        await compteEnvoyer();
+      }
+      renderProfile();
+    }catch(e){
+      go.disabled = false;
+      dire("Le service est momentanément indisponible.");
+    }
+  };
+}
+
+// Dernière étape du questionnaire : créer le compte qui garde le profil.
+// Appelée seulement quand pfDraft est complet, jamais avant.
+function renderProfileCompte(){
+  profileSection.innerHTML = `
+    <div class="pf-bar"><span style="width:100%"></span></div>
+    <div class="pf-step">Dernière étape</div>
+    <h3 class="pf-q">Ton profil est prêt.</h3>
+    <p class="pf-hint">Crée ton compte pour l'enregistrer : Klaro pourra alors lire chaque composition selon ta peau, tes cheveux et ce que tu évites.</p>
+    ${blocCompte(true)}
+    <div class="pf-links" style="margin-top:14px;">
+      <button id="pfBack">Revenir en arrière</button>
+    </div>`;
+  wireCompte();
+  const back = document.getElementById('pfBack');
+  if(back) back.onclick = () => { pfStep = Math.max(0, pfActiveQuestions(pfDraft).length - 1); renderProfileStep(); };
+}
+
 function renderProfile(){
   const pf = readProfile();
+  if(pfDraft && compteUser){
+    // Le compte vient d'être créé pendant la dernière étape : on enregistre.
+    pfDraft.at = pfDraft.at || Date.now();
+    writeProfile(pfDraft);
+    pfDraft = null;
+    compteEnvoyer();
+  }
   if(pfDraft){ return renderProfileStep(); }
   if(!pf){
     profileSection.innerHTML = `
       <div class="history-head"><span class="history-title">Mon profil</span></div>
-      <p class="pf-intro">Réponds à quelques questions sur ta peau, tes cheveux ou ton alimentation. Tes réponses restent sur ton téléphone, sans compte ni inscription.</p>
-      <div class="pf-nav"><button class="pf-main" id="pfStart">Créer mon profil</button></div>`;
+      <p class="pf-intro">Réponds à quelques questions sur ta peau, tes cheveux ou ton alimentation. Klaro lira ensuite chaque composition selon tes réponses. Un compte est créé à la fin pour les garder.</p>
+      <div class="pf-nav"><button class="pf-main" id="pfStart">Créer mon profil</button></div>
+      ${blocCompte()}`;
     document.getElementById('pfStart').onclick = () => { pfDraft = { objectifs:[] }; pfStep = 0; renderProfile(); };
+    wireCompte();
     return;
   }
   const chips = [];
@@ -3319,11 +3532,12 @@ function renderProfile(){
       <button id="pfDelete">Supprimer mon profil</button>
     </div>
     <div class="pf-locked">
-      <span class="pf-soon">Bientôt</span>
-      <b>L'analyse personnalisée</b>
-      <p>Klaro croisera ton profil avec la composition des produits que tu scannes : « ce produit contient une huile comédogène, peu adaptée à ta peau grasse ». Cette fonction arrivera dans une version future.</p>
-    </div>`;
-  document.getElementById('pfEdit').onclick = () => { pfDraft = Object.assign({}, pf); pfStep = 0; renderProfile(); };
+      <b>L'analyse personnalisée est active</b>
+      <p>Chaque fiche produit s'ouvre maintenant sur un encadré « Pour toi » : Klaro y croise ta composition avec ton profil, et te signale ce qui te concerne vraiment. Les pastilles vertes, oranges et rouges, elles, ne changent jamais : elles disent ce que contient le produit, pour tout le monde.</p>
+    </div>
+    ${blocCompte()}`;
+  wireCompte();
+  document.getElementById('pfEdit').onclick = () => { pfDraft = Object.assign({}, pf); pfStep = 0; renderProfileStep(); };
   document.getElementById('pfDelete').onclick = () => {
     if(confirm('Supprimer définitivement ton profil ?')){
       try{ localStorage.removeItem(PROFILE_KEY); }catch(e){}
@@ -3379,8 +3593,16 @@ function renderProfileStep(){
     const list = pfActiveQuestions(pfDraft);
     if(pfStep >= list.length - 1){
       pfDraft.at = Date.now();
+      // Dernière étape : l'analyse personnalisée demande un compte.
+      // Le questionnaire a déjà été rempli, donc la personne sait ce qu'elle obtient.
+      if(!compteUser){
+        renderProfileCompte();
+        profileSection.scrollIntoView({ behavior:'smooth', block:'start' });
+        return;
+      }
       writeProfile(pfDraft);
       pfDraft = null;
+      compteEnvoyer();
       renderProfile();
       profileSection.scrollIntoView({ behavior:'smooth', block:'start' });
     } else {
@@ -4278,6 +4500,9 @@ function initWelcome(){
 
 buildTabs();
 initWelcome();
+
+// La session du compte arrive après le premier rendu : on rafraîchit le profil une fois connue.
+compteCharger().then(u => { if(u) renderProfile(); });
 
 
 
