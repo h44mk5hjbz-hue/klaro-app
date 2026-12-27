@@ -161,6 +161,57 @@
   }
   .banner b{color:var(--mid);}
 
+  /* « Pour toi » : lecture personnalisée d'après le profil.
+     Volontairement neutre en couleur : les pastilles vert / orange / rouge des
+     ingrédients sont la signature de Klaro et ne doivent jamais être concurrencées. */
+  .perso{
+    margin:0 24px 4px;padding:16px 18px;border-radius:16px;
+    background:var(--surface-2);border:1px solid var(--line);
+  }
+  .perso-head{
+    display:flex;align-items:center;gap:9px;font-family:'Space Grotesk',sans-serif;
+    font-weight:600;font-size:0.95rem;margin-bottom:4px;
+  }
+  .perso-head .pt{
+    width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;
+    display:grid;place-items:center;font-size:0.72rem;font-weight:700;flex-shrink:0;
+  }
+  .perso-verdict{font-size:0.9rem;line-height:1.6;margin-bottom:2px;}
+  .perso ul{margin:10px 0 0;padding-left:0;list-style:none;}
+  .perso li{
+    font-size:0.86rem;line-height:1.6;color:var(--text-dim);
+    padding:7px 0 7px 16px;position:relative;border-top:1px solid var(--line);
+  }
+  .perso li:first-child{border-top:none;}
+  .perso li::before{content:'';position:absolute;left:0;top:15px;width:6px;height:6px;border-radius:50%;background:var(--text-dim);}
+  .perso li b{color:var(--text);font-weight:600;}
+  .perso li.ok::before{background:var(--good);}
+  .perso-cherche{
+    margin-top:12px;padding-top:11px;border-top:1px solid var(--line);
+    font-size:0.84rem;line-height:1.6;color:var(--text-dim);
+  }
+  .perso-cherche b{color:var(--text);}
+  .perso-alts{margin-top:11px;}
+  .perso-alt{
+    display:block;padding:10px 12px;margin-top:7px;border-radius:11px;
+    background:var(--surface);border:1px solid var(--line);
+    font-size:0.85rem;color:var(--text);text-decoration:none;cursor:pointer;width:100%;text-align:left;
+    font-family:inherit;
+  }
+  .perso-alt .pa-name{font-weight:600;display:block;}
+  .perso-alt .pa-why{color:var(--text-dim);font-size:0.79rem;}
+  .perso-invite{
+    margin:0 24px 4px;padding:13px 16px;border-radius:14px;background:var(--surface-2);
+    border:1px dashed var(--line);font-size:0.84rem;color:var(--text-dim);line-height:1.6;
+  }
+  .perso-invite button{
+    display:block;margin-top:8px;background:none;border:none;padding:0;
+    color:var(--accent);font-family:inherit;font-size:0.84rem;font-weight:600;cursor:pointer;
+  }
+  @media (max-width:420px){
+    .perso,.perso-invite{margin-left:14px;margin-right:14px;}
+  }
+
   .section-title{
     font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1rem;
     padding:22px 24px 10px;color:var(--text);
@@ -2021,6 +2072,374 @@ function aliasPattern(alias){
   return escapeRegex(a) + aliasSuffix(a);
 }
 
+/* ============================================================
+   LECTURE PERSONNALISÉE
+   Relie le profil enregistré sur le téléphone à la liste d'ingrédients.
+   Règle intangible : les statuts vert / orange / rouge ne bougent jamais.
+   Ici on ajoute seulement une lecture « pour toi » au-dessus de la fiche.
+   ============================================================ */
+
+const PERSO_RULES = [
+  // ---- Peau ----
+  { id:'sensible', ctx:'cosmetique',
+    on: pf => pf.sensible === 'oui' || pf.sensible === 'parfois',
+    parce: "ta peau réagit facilement",
+    eviter:['fragrance','fragrance_allergens','essential_oils','alcohol_denat','mit_mci',
+            'coumarin','lilial','synthetic_musk','sulfates','benzoyl_peroxide','sulfur'],
+    bons:['centella','panthenol','allantoin','ceramides','squalane','beta_glucan',
+          'licorice','green_tea','ectoine','aloe','sodium_pca'],
+    cherche:"sans parfum, sans huiles essentielles et sans alcool dénaturé" },
+
+  { id:'peauGrasse', ctx:'cosmetique',
+    on: pf => pf.typePeau === 'grasse',
+    parce: "tu as une peau grasse",
+    eviter:['coconut_oil','isopropyl_esters'],
+    bons:['salicylic_acid','niacinamide','zinc_pca','aha','pha'],
+    cherche:"une texture fluide, non comédogène" },
+
+  { id:'peauSeche', ctx:'cosmetique',
+    on: pf => pf.typePeau === 'seche',
+    parce: "tu as une peau sèche",
+    eviter:['sulfates','alcohol_denat'],
+    bons:['ceramides','shea','squalane','glycerin','urea','panthenol','hyaluronic_acid','cholesterol_skin'],
+    cherche:"un nettoyant doux et une crème riche en céramides ou en beurres" },
+
+  { id:'imperfections', ctx:'cosmetique',
+    on: pf => (pf.besoinsPeau || []).includes('imperfections'),
+    parce: "tu as indiqué des imperfections",
+    eviter:['coconut_oil','isopropyl_esters'],
+    bons:['salicylic_acid','niacinamide','azelaic_acid','retinol','retinal','zinc_pca','mandelic'],
+    cherche:"de l'acide salicylique, du niacinamide ou de l'acide azélaïque" },
+
+  { id:'taches', ctx:'cosmetique',
+    on: pf => (pf.besoinsPeau || []).includes('taches'),
+    parce: "tu travailles sur des taches",
+    eviter:[],
+    bons:['vitamin_c','niacinamide','arbutin','tranexamic','azelaic_acid','kojic','licorice',
+          'zinc_oxide','titanium_dioxide','tinosorb'],
+    cherche:"de la vitamine C ou de l'acide tranexamique, et surtout une protection solaire tous les jours" },
+
+  { id:'rougeurs', ctx:'cosmetique',
+    on: pf => (pf.besoinsPeau || []).includes('rougeurs'),
+    parce: "tu as indiqué des rougeurs",
+    eviter:['fragrance','fragrance_allergens','essential_oils','alcohol_denat','menthol'],
+    bons:['centella','licorice','allantoin','green_tea','panthenol','ectoine','azelaic_acid'],
+    cherche:"de la centella, de la réglisse ou du panthénol, sans parfum" },
+
+  { id:'rides', ctx:'cosmetique',
+    on: pf => (pf.besoinsPeau || []).includes('rides'),
+    parce: "tu travailles sur les rides",
+    eviter:[],
+    bons:['retinol','retinal','peptides','bakuchiol','vitamin_c','adenosine','ubiquinone_q10'],
+    cherche:"un rétinoïde, des peptides ou du bakuchiol si ta peau est sensible" },
+
+  { id:'deshydratation', ctx:'cosmetique',
+    on: pf => (pf.besoinsPeau || []).includes('deshydratation'),
+    parce: "ta peau manque d'eau",
+    eviter:['alcohol_denat','sulfates'],
+    bons:['hyaluronic_acid','glycerin','polyglutamic','sodium_pca','beta_glucan','trehalose','urea'],
+    cherche:"de l'acide hyaluronique ou de la glycérine, et une crème qui scelle derrière" },
+
+  { id:'pores', ctx:'cosmetique',
+    on: pf => (pf.besoinsPeau || []).includes('pores'),
+    parce: "tu as indiqué des pores visibles",
+    eviter:['coconut_oil','isopropyl_esters'],
+    bons:['salicylic_acid','niacinamide','retinol','retinal','pha'],
+    cherche:"de l'acide salicylique ou du niacinamide, utilisés dans la durée" },
+
+  // ---- Cheveux ----
+  { id:'cheveuxTextures', ctx:'cosmetique',
+    on: pf => ['boucles','crepus','ondules'].includes(pf.typeCheveux),
+    parce: "tes cheveux sont texturés",
+    eviter:['sulfates','alcohol_denat'],
+    bons:['conditioning_agents','shea','argan','jojoba','glycerin','fatty_alcohols','gentle_surfactants'],
+    cherche:"un lavant sans sulfates et un soin riche en corps gras" },
+
+  { id:'porositeFaible', ctx:'cosmetique',
+    on: pf => pf.porosite === 'faible',
+    parce: "tes cheveux ont une porosité faible",
+    eviter:['hair_proteins','mineral_oil'],
+    bons:['glycerin','aloe','panthenol'],
+    cherche:"des soins légers, hydratants plutôt que protéinés" },
+
+  { id:'secheresseCheveux', ctx:'cosmetique',
+    on: pf => (pf.besoinsCheveux || []).includes('secheresse') || (pf.besoinsCheveux || []).includes('casse'),
+    parce: "tes cheveux sont secs ou cassants",
+    eviter:['sulfates','alcohol_denat','thioglycolate','hydrogen_peroxide','glyoxylic'],
+    bons:['shea','argan','jojoba','hair_proteins','conditioning_agents','panthenol'],
+    cherche:"un soin nourrissant sans sulfates ni agents de décoloration" },
+
+  { id:'pellicules', ctx:'cosmetique',
+    on: pf => (pf.besoinsCheveux || []).includes('pellicules'),
+    parce: "tu as des pellicules",
+    eviter:[],
+    bons:['piroctone','salicylic_acid','green_tea'],
+    cherche:"de la piroctone olamine, bien tolérée et efficace sur les pellicules" },
+
+  { id:'chute', ctx:'cosmetique',
+    on: pf => (pf.besoinsCheveux || []).includes('chute'),
+    parce: "tu as indiqué une chute de cheveux",
+    eviter:[],
+    bons:['caffeine_hair','biotin','peptides','adenosine'],
+    cherche:"de la caféine ou de l'adénosine, en cure régulière" },
+
+  { id:'grasRacines', ctx:'cosmetique',
+    on: pf => (pf.besoinsCheveux || []).includes('grasRacines'),
+    parce: "tes racines regraissent vite",
+    eviter:['silicone','mineral_oil'],
+    bons:['gentle_surfactants','salicylic_acid','green_tea'],
+    cherche:"un lavant doux sans silicones ni huiles lourdes sur les racines" },
+
+  // ---- Choix personnels, valables partout ----
+  { id:'evitePorc', ctx:null,
+    on: pf => (pf.origines || []).includes('porc'),
+    parce: "tu évites l'origine porcine",
+    eviterOrigine:['porc'],
+    eviter:['e441_gelatine','saindoux','presure','e920_cysteine'],
+    bons:[],
+    cherche:"une mention végétale ou halal sur l'emballage" },
+
+  { id:'eviteAnimal', ctx:null,
+    on: pf => (pf.origines || []).includes('animal'),
+    parce: "tu évites toute origine animale",
+    eviterOrigine:['porc','animal','insecte'],
+    eviter:['e441_gelatine','saindoux','presure','e920_cysteine','e120_carmin','e904_shellac',
+            'e542_os','snail','propolis','e1105_lysozyme','hair_proteins'],
+    bons:[],
+    cherche:"une mention végane sur l'emballage" },
+
+  { id:'eviteAlcool', ctx:null,
+    on: pf => (pf.origines || []).includes('alcool'),
+    parce: "tu évites l'alcool",
+    eviter:['alcohol_denat','rubbing_alcohol'],
+    bons:[],
+    cherche:"une formule sans alcohol denat ni isopropyl alcohol" },
+
+  { id:'eviteParfum', ctx:null,
+    on: pf => (pf.origines || []).includes('parfum'),
+    parce: "tu évites le parfum et les allergènes",
+    eviter:['fragrance','fragrance_allergens','essential_oils','coumarin','lilial','synthetic_musk'],
+    bons:[],
+    cherche:"une mention « sans parfum » ou « fragrance free »" },
+
+  // ---- Alimentation ----
+  { id:'moinsSucre', ctx:'alimentaire',
+    on: pf => (pf.objAlim || []).includes('moinsSucre'),
+    parce: "tu veux réduire le sucre",
+    eviter:['maltodextrine','acesulfame_sucralose','aspartame','e420_polyols','e968_erythritol','e960_stevia'],
+    bons:[],
+    cherche:"une liste courte, sans sirop ni édulcorant" },
+
+  { id:'moinsAdditifs', ctx:'alimentaire',
+    on: pf => (pf.objAlim || []).includes('moinsAdditifs'),
+    parce: "tu veux réduire les additifs",
+    eviterStatut:['bad','caution'],
+    eviter:[],
+    bons:[],
+    cherche:"une liste d'ingrédients courte, sans codes E" },
+
+  { id:'moinsGras', ctx:'alimentaire',
+    on: pf => (pf.objAlim || []).includes('moinsGras'),
+    parce: "tu veux réduire les graisses saturées",
+    eviter:['trans_fat','palm_oil_refined'],
+    bons:[],
+    cherche:"une matière grasse non hydrogénée, sans huile de palme" },
+
+  { id:'bebeAlim', ctx:'alimentaire',
+    on: pf => (pf.objAlim || []).includes('bebe'),
+    parce: "tu regardes pour un bébé",
+    eviter:['nitrites','azo_dyes','aspartame','acesulfame_sucralose','maltodextrine','msg',
+            'sodium_benzoate','caramel_e150d','titanium_dioxide'],
+    bons:[],
+    cherche:"une liste très courte, sans colorant ni arôme ajouté" },
+];
+
+// Renvoie la lecture personnalisée d'une liste d'ingrédients déjà analysée.
+// found = les entrées reconnues, contexte = cosmetique | alimentaire | menager.
+function lecturePersonnelle(found, contexte){
+  const pf = readProfile();
+  if(!pf || !found || !found.length) return null;
+
+  const parId = {};
+  found.forEach(e => { parId[e.id] = e; });
+
+  // On regroupe par raison plutôt que par ingrédient : « parce que ta peau réagit
+  // facilement : parfum, allergènes, alcool » se lit en une fois, alors que la même
+  // raison répétée sous chaque ingrédient noie le message.
+  const groupes = [];
+  const cherches = [];
+  const dejaVu = {};      // un ingrédient n'est signalé qu'une fois
+  const dejaBon = {};
+  let totalAlertes = 0;
+
+  PERSO_RULES.forEach(rule => {
+    if(rule.ctx && rule.ctx !== contexte) return;
+    let actif = false;
+    try{ actif = !!rule.on(pf); }catch(e){ actif = false; }
+    if(!actif) return;
+
+    const eviter = [];
+    const bons = [];
+    const ajouter = e => {
+      if(dejaVu[e.id]) return;
+      dejaVu[e.id] = true;
+      eviter.push(labelFor(e, contexte));
+      totalAlertes++;
+    };
+
+    (rule.eviter || []).forEach(id => { if(parId[id]) ajouter(parId[id]); });
+
+    (rule.eviterOrigine || []).forEach(orig => {
+      found.forEach(e => { if(e.origin === orig) ajouter(e); });
+    });
+
+    (rule.eviterStatut || []).forEach(st => {
+      found.forEach(e => {
+        if(statusFor(e, contexte) !== st) return;
+        if(!/^e\d|_e\d|^(nitrites|aspartame|msg|sulfites|phosphates|tbhq|cmc|maltodextrine|carrageenan|azo_dyes|caramel_e150d|acesulfame_sucralose|erythrosine|propylene_glycol|titanium_dioxide)$/.test(e.id)) return;
+        ajouter(e);
+      });
+    });
+
+    (rule.bons || []).forEach(id => {
+      const e = parId[id];
+      if(!e || dejaBon[id] || dejaVu[id]) return;
+      dejaBon[id] = true;
+      bons.push(labelFor(e, contexte));
+    });
+
+    if(eviter.length || bons.length){
+      groupes.push({ parce: rule.parce, eviter, bons: bons.slice(0, 4) });
+      if(eviter.length && rule.cherche && cherches.indexOf(rule.cherche) === -1) cherches.push(rule.cherche);
+    }
+  });
+
+  if(!groupes.length) return null;
+  return { groupes, totalAlertes, cherches, alertes: new Array(totalAlertes) };
+}
+
+function listeFr(items){
+  if(items.length === 1) return items[0];
+  return items.slice(0, -1).join(', ') + ' et ' + items[items.length - 1];
+}
+
+// Bloc « Pour toi » affiché au-dessus de la fiche. Ne change aucune couleur d'ingrédient.
+function blocPersonnel(lecture){
+  if(!lecture) return '';
+  const { groupes, totalAlertes, cherches } = lecture;
+
+  let verdict;
+  if(totalAlertes === 0){
+    verdict = `Rien dans cette liste ne pose problème pour ton profil, et plusieurs ingrédients vont dans ton sens.`;
+  } else if(totalAlertes === 1){
+    verdict = `Un ingrédient de ce produit mérite ton attention.`;
+  } else {
+    verdict = `${totalAlertes} ingrédients de ce produit méritent ton attention.`;
+  }
+
+  let items = '';
+  groupes.forEach(g => {
+    if(g.eviter.length){
+      items += `<li>Parce que <b>${esc(g.parce)}</b> : ${esc(listeFr(g.eviter))}.</li>`;
+    }
+  });
+  // Les bons points tiennent sur une seule ligne, en bas : c'est ce qui rassure,
+  // pas ce qu'on vient chercher en premier.
+  const tousBons = [];
+  groupes.forEach(g => g.bons.forEach(b => { if(tousBons.indexOf(b) === -1) tousBons.push(b); }));
+  if(tousBons.length){
+    items += `<li class="ok">Va dans ton sens : ${esc(listeFr(tousBons.slice(0, 5)))}.</li>`;
+  }
+
+  const cherche = (totalAlertes && cherches.length)
+    ? `<div class="perso-cherche"><b>À chercher plutôt :</b> ${esc(cherches.slice(0, 2).join(' ; '))}.</div>`
+    : '';
+
+  return `<div class="perso">
+    <div class="perso-head"><span class="pt">●</span>Pour toi</div>
+    <div class="perso-verdict">${verdict}</div>
+    ${items ? `<ul>${items}</ul>` : ''}
+    ${cherche}
+    <div class="perso-alts" id="persoAlts"></div>
+  </div>`;
+}
+
+// Invitation discrète quand aucun profil n'est enregistré.
+function blocInvitationProfil(){
+  if(readProfile()) return '';
+  return `<div class="perso-invite">
+    Cette fiche peut être lue selon ta peau, tes cheveux et ce que tu évites.
+    <button type="button" id="persoGoProfil">Remplir mon profil</button>
+  </div>`;
+}
+
+/* --- Réorientation : chercher une alternative réelle dans la base contributive --- */
+// On ne propose jamais un produit dont on n'a pas la composition.
+async function chercherAlternatives(product, contexte, lecture){
+  if(!lecture || !lecture.alertes.length) return [];
+  const cible = document.getElementById('persoAlts');
+  if(!cible) return [];
+
+  const categorie = contexte === 'cosmetique' ? 'cosmetic'
+                  : contexte === 'alimentaire' ? 'food'
+                  : contexte === 'menager' ? 'household' : null;
+  if(!categorie) return [];
+
+  let rows = [];
+  try{
+    const res = await sb.from('contributed_products')
+      .select('product_name, brand, barcode, ingredients_text, category')
+      .eq('category', categorie)
+      .limit(200);
+    rows = res.data || [];
+  }catch(e){ return []; }
+  if(!rows.length) return [];
+
+  const nomActuel = (nomProduit(product) || '').toLowerCase();
+  const candidats = [];
+
+  rows.forEach(r => {
+    const texte = r.ingredients_text || '';
+    if(texte.length < 25) return;
+    if((r.product_name || '').toLowerCase() === nomActuel) return;
+    const a = analyzeIngredients(texte, contexte);
+    const l = lecturePersonnelle(a.found, contexte);
+    const nbAlertes = l ? l.alertes.length : 0;
+    const nbBons = l ? l.bons.length : 0;
+    if(nbAlertes === 0) candidats.push({ row:r, nbBons });
+  });
+
+  candidats.sort((x, y) => y.nbBons - x.nbBons);
+  const top = candidats.slice(0, 2);
+  if(!top.length) return [];
+
+  let html = '';
+  top.forEach(c => {
+    const nom = esc(c.row.product_name || 'Produit');
+    const marque = c.row.brand ? esc(c.row.brand) + ' · ' : '';
+    const pourquoi = c.nbBons
+      ? `Aucun ingrédient à surveiller pour ton profil, et ${c.nbBons} qui te conviennent`
+      : `Aucun ingrédient à surveiller pour ton profil`;
+    html += `<button class="perso-alt" type="button" data-code="${esc(c.row.barcode || '')}" data-nom="${nom}">
+      <span class="pa-name">${marque}${nom}</span>
+      <span class="pa-why">${pourquoi}</span>
+    </button>`;
+  });
+  cible.innerHTML = `<div class="perso-cherche" style="border:none;padding-top:4px;margin-top:4px;"><b>Dans notre base, ces produits te conviendraient mieux :</b></div>${html}`;
+
+  cible.querySelectorAll('.perso-alt').forEach(btn => {
+    btn.onclick = () => {
+      const code = btn.getAttribute('data-code');
+      const nom = btn.getAttribute('data-nom');
+      const input = document.getElementById('searchInput');
+      if(input){ input.value = code || nom; }
+      const sb2 = document.getElementById('searchBtn');
+      if(sb2) sb2.click();
+    };
+  });
+  return top;
+}
+
 function analyzeIngredients(text, contexte){
   const lowerAll = text.toLowerCase();
   const found = [];
@@ -2327,6 +2746,11 @@ function renderReport(source, product){
   const contexte = produitContexte(source, product);
   const baby = contexte === 'alimentaire' && isBabyFood(product);
   IS_BABY = baby;
+
+  // Lecture personnalisée : calculée avant l'affichage pour pouvoir la placer en tête de fiche.
+  const texteIng = product.ingredients_text_fr || product.ingredients_text || '';
+  const lecture = texteIng ? lecturePersonnelle(analyzeIngredients(texteIng, contexte).found, contexte) : null;
+
   let html = `<div class="report">`;
 
   html += `<div class="report-head">
@@ -2337,6 +2761,8 @@ function renderReport(source, product){
       <span class="badge">${baby ? 'Alimentaire · Bébé' : contexte ? CTX_LABELS[contexte] : sourceLabel(source)}</span>
     </div>
   </div>`;
+
+  html += lecture ? blocPersonnel(lecture) : (texteIng ? blocInvitationProfil() : '');
 
   if(baby){
     const sucresAjoutes = detectAddedSugar(product.ingredients_text_fr || product.ingredients_text || '');
@@ -2430,6 +2856,14 @@ function renderReport(source, product){
 
   html += `</div>`;
   reportContainer.innerHTML = html;
+
+  const goProfil = document.getElementById('persoGoProfil');
+  if(goProfil) goProfil.onclick = () => { showTab('profil'); renderProfile(); };
+
+  // Réorientation : cherchée après l'affichage pour ne pas retarder la fiche.
+  if(lecture && lecture.alertes.length){
+    chercherAlternatives(product, contexte, lecture).catch(() => {});
+  }
 
   const saveBtn = document.getElementById('saveProductBtn');
   const refreshSaveBtn = () => {
