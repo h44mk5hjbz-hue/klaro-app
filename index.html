@@ -162,18 +162,20 @@
   .banner b{color:var(--mid);}
 
   /* « Pour toi » : lecture personnalisée d'après le profil.
-     Volontairement neutre en couleur : les pastilles vert / orange / rouge des
-     ingrédients sont la signature de Klaro et ne doivent jamais être concurrencées. */
+     Il porte la couleur que la personne a choisie dans Apparence : cette couleur
+     veut dire « ça vient de ton profil », jamais « c'est bon » ou « c'est mauvais ».
+     Les pastilles vert / orange / rouge des ingrédients restent intouchées :
+     elles sont la signature de Klaro et ne doivent jamais être concurrencées. */
   .perso{
     margin:0 24px 4px;padding:16px 18px;border-radius:16px;
-    background:var(--surface-2);border:1px solid var(--line);
+    background:var(--perso-fond);border:1px solid var(--line);border-left:4px solid var(--perso);
   }
   .perso-head{
     display:flex;align-items:center;gap:9px;font-family:'Space Grotesk',sans-serif;
     font-weight:600;font-size:0.95rem;margin-bottom:4px;
   }
   .perso-head .pt{
-    width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;
+    width:22px;height:22px;border-radius:50%;background:var(--perso);color:#fff;
     display:grid;place-items:center;font-size:0.72rem;font-weight:700;flex-shrink:0;
   }
   .perso-verdict{font-size:0.9rem;line-height:1.6;margin-bottom:2px;}
