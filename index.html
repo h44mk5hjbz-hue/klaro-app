@@ -237,6 +237,52 @@
   .cpt-msg{font-size:0.82rem;color:var(--bad);margin:8px 0 0;min-height:1em;line-height:1.5;}
   .cpt-msg.ok{color:var(--good);}
 
+  /* Menu de l'onglet Profil : une ligne par sujet, chacune ouvre sa page. */
+  .menu{
+    margin-top:22px;background:var(--surface);border:1px solid var(--line);
+    border-radius:18px;overflow:hidden;
+  }
+  .menu-row{
+    display:flex;align-items:center;gap:14px;width:100%;
+    padding:17px 18px;background:none;border:none;border-top:1px solid var(--line);
+    font-family:inherit;font-size:0.95rem;color:var(--text);text-align:left;cursor:pointer;
+  }
+  .menu-row:first-child{border-top:none;}
+  .menu-row:hover{background:var(--surface-2);}
+  .menu-ico{
+    width:34px;height:34px;border-radius:10px;background:var(--surface-2);
+    display:grid;place-items:center;flex-shrink:0;color:var(--accent);
+  }
+  .menu-ico svg{width:18px;height:18px;}
+  .menu-lab{flex:1;min-width:0;}
+  .menu-lab b{display:block;font-weight:600;}
+  .menu-lab span{display:block;font-size:0.78rem;color:var(--text-dim);margin-top:1px;}
+  .menu-fl{color:var(--text-dim);flex-shrink:0;}
+
+  /* Sous-pages : un écran ne montre qu'une seule chose. */
+  .subpage{display:none;}
+  .subpage.active{display:block;}
+  body[data-sub] .panel{display:none !important;}
+  .sub-head{
+    display:flex;align-items:center;gap:12px;margin-bottom:20px;
+    padding-bottom:16px;border-bottom:1px solid var(--line);
+  }
+  .sub-back{
+    width:38px;height:38px;border-radius:12px;border:1px solid var(--line);
+    background:var(--surface);color:var(--text);display:grid;place-items:center;
+    cursor:pointer;flex-shrink:0;font-size:1.1rem;line-height:1;
+  }
+  .sub-titre{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1.15rem;}
+
+  /* Monogramme : l'initiale sur une pastille de couleur, au lieu d'un animal. */
+  .mono-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+  .mono-opt{
+    width:52px;height:52px;border-radius:50%;border:2px solid transparent;
+    cursor:pointer;padding:0;display:grid;place-items:center;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:#fff;
+  }
+  .mono-opt.on{border-color:var(--text);}
+
   .perso-invite button{
     display:block;margin-top:8px;background:none;border:none;padding:0;
     color:var(--accent);font-family:inherit;font-size:0.84rem;font-weight:600;cursor:pointer;
@@ -936,7 +982,7 @@
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebApplication","name":"Klaro","url":"https://k-klaro.com/","applicationCategory":"HealthApplication","operatingSystem":"Web","inLanguage":"fr","description":"Scanne un produit cosmétique, alimentaire, ménager ou bébé et comprends sa composition : chaque ingrédient expliqué en mots simples.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://www.instagram.com/k_klaro.co/"]},
 {"@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Faut-il créer un compte ?","acceptedAnswer":{"@type":"Answer","text":"Non pour scanner un produit et lire sa composition : cela fonctionne sans inscription, et ton historique reste dans ton navigateur. Un compte n'est demandé que pour l'analyse personnalisée, qui lit les compositions selon ton profil."}},
+{"@type":"Question","name":"Klaro est-il gratuit et faut-il créer un compte ?","acceptedAnswer":{"@type":"Answer","text":"Klaro est gratuit. Scanner un produit et lire sa composition ne demande aucune inscription, et ton historique reste dans ton navigateur. Un compte est demandé pour l'analyse personnalisée, qui relit les compositions selon ton profil ; quelques fonctions avancées deviendront payantes plus tard."}},
 {"@type":"Question","name":"Comment analyser un produit avec Klaro ?","acceptedAnswer":{"@type":"Answer","text":"Scanne le code-barres, cherche le produit par son nom, ou photographie sa liste d'ingrédients : Klaro explique chaque ingrédient en mots simples."}},
 {"@type":"Question","name":"D'où viennent les informations sur les produits ?","acceptedAnswer":{"@type":"Answer","text":"Des bases ouvertes Open Food Facts, Open Beauty Facts et Open Products Facts, complétées par les produits ajoutés par les utilisateurs."}},
 {"@type":"Question","name":"Klaro remplace-t-il un avis médical ?","acceptedAnswer":{"@type":"Answer","text":"Non. Klaro est un outil d'information et de pédagogie. En cas de doute sur un produit ou un ingrédient, consulte un professionnel de santé."}},
@@ -947,7 +993,7 @@
 <body data-current-tab="scan">
 <div class="wrap">
   <header class="hero">
-    <div class="brand-row"><div class="brand-left"><button class="avatar-btn" id="avatarBtn" aria-label="Mon avatar — toucher pour personnaliser" title="Personnaliser mon avatar"></button>
+    <div class="brand-row"><div class="brand-left"><button class="avatar-btn" id="avatarBtn" aria-label="Mon monogramme — toucher pour personnaliser" title="Personnaliser mon monogramme"></button>
     <p class="brand"><span class="logo-wrap"><span class="ink">Klaro</span>.<svg class="logo-ellipse" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14.5 20.3 L16.5 18.5 L18.6 17.0 L20.9 15.7 L23.3 14.6 L25.8 13.6 L28.2 12.7 L30.7 11.8 L33.1 11.0 L35.6 10.4 L38.1 9.8 L40.7 9.4 L43.2 9.2 L45.8 9.0 L48.3 9.0 L50.8 9.0 L53.4 9.0 L55.9 8.9 L58.5 9.0 L61.2 9.2 L63.8 9.5 L66.3 10.0 L68.8 10.8 L71.2 11.8 L73.6 13.0 L75.8 14.3 L78.0 15.7 L80.1 17.1 L82.1 18.7 L84.1 20.3 L85.9 22.1 L87.6 24.0 L89.1 26.0 L90.4 28.1 L91.7 30.2 L92.8 32.4 L94.0 34.6 L95.1 36.8 L96.2 39.1 L97.2 41.5 L98.0 43.9 L98.6 46.3 L98.9 48.8 L99.0 51.4 L98.8 53.9 L98.4 56.4 L97.8 58.9 L97.2 61.3 L96.3 63.7 L95.3 66.1 L94.1 68.3 L92.7 70.5 L91.0 72.5 L89.2 74.3 L87.3 76.1 L85.3 77.7 L83.4 79.3 L81.4 80.9 L79.4 82.5 L77.4 84.0 L75.3 85.4 L73.1 86.8 L70.9 87.9 L68.5 88.9 L66.0 89.7 L63.5 90.4 L61.0 91.0 L58.4 91.6 L55.9 92.0 L53.3 92.3 L50.6 92.4 L48.0 92.3 L45.4 92.0 L42.9 91.4 L40.4 90.7 L38.0 89.9 L35.6 89.1 L33.2 88.3 L30.8 87.5 L28.4 86.6 L26.0 85.6 L23.7 84.6 L21.5 83.3 L19.3 82.0 L17.2 80.5 L15.2 78.9 L13.3 77.2 L11.4 75.4 L9.6 73.6 L7.9 71.6 L6.3 69.5 L5.0 67.3 L4.0 65.0 L3.2 62.5 L2.7 60.0 L2.4 57.5 L2.3 55.0 L2.2 52.6 L2.2 50.1 L2.2 47.6 L2.4 45.1 L2.8 42.7 L3.3 40.3 L4.1 37.9 L5.0 35.6 L6.0 33.3 L7.2 31.1 L8.3 28.8 L9.6 26.7 L11.0 24.5 L12.5 22.5 L14.2 20.5 L16.2 18.8 L18.3 17.3 L20.6 15.9 L23.0 14.8 L25.4 13.7 L27.9 12.8 L30.3 11.9 L32.8 11.1 L35.2 10.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><svg class="logo-handle" viewBox="0 0 100 100" aria-hidden="true"><path d="M8.6 8.0 L10.5 11.1 L14.5 14.2 L17.4 17.3 L19.5 20.4 L24.1 23.5 L27.5 26.6 L28.8 29.7 L32.5 32.8 L36.5 35.9 L38.6 39.0 L42.3 42.1 L46.0 45.2 L47.2 48.3 L50.8 51.4 L55.9 54.5 L57.7 57.6 L59.7 60.7 L64.1 63.8 L66.9 66.9 L69.8 70.0" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><circle cx="80" cy="80" r="17" fill="currentColor"/></svg><svg class="logo-spark" viewBox="0 0 100 100" aria-hidden="true"><path d="M40 8 L47 33 L72 40 L47 47 L40 72 L33 47 L8 40 L33 33 Z M82 4 L85 15 L96 18 L85 21 L82 32 L79 21 L68 18 L79 15 Z" fill="currentColor"/></svg></span></p></div>
     <a class="insta-pill" href="https://www.instagram.com/k_klaro.co/" target="_blank" rel="noopener noreferrer" aria-label="Suivre Klaro sur Instagram, compte k_klaro.co">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
@@ -958,7 +1004,7 @@
     <h1 class="hero-title">Le devant, c'est la pub. <span class="mark">Le dos, c'est l'info.</span></h1>
     <p class="hero-sub">Scanne un produit, Klaro t'explique <b>chaque ingrédient en mots simples</b>.</p>
     <ul class="hero-cats" aria-label="Catégories de produits analysés"><li>Cosmétique</li><li>Alimentaire</li><li>Ménager</li><li>Bébé</li></ul>
-    <p class="hero-trust"><span>Scanne sans inscription</span></p>
+    <p class="hero-trust"><span>Gratuit · Scanne sans inscription</span></p>
   </header>
 
   <div class="scan-zone" id="scanZone">
@@ -997,7 +1043,7 @@
         <h3>Choisis en connaissance de cause</h3>
         <p>Garde tes produits, compare-les, et reviens quand tu veux : ton historique reste dans ton navigateur.</p></div></div>
     </div>
-    <p class="how-note"><b>Scanner et lire une composition ne demande aucune inscription.</b> Le compte sert uniquement à l'analyse personnalisée. Klaro est un outil d'information, pas un avis médical.</p>
+    <p class="how-note"><b>Gratuit, et sans inscription pour scanner.</b> Le compte sert uniquement à l'analyse personnalisée. Klaro est un outil d'information, pas un avis médical.</p>
   </div></details>
 
 
@@ -1025,10 +1071,11 @@
   <div id="addProductContainer"></div>
 
 
-  <details class="faq fold" id="faqSection"><summary class="fold-summary"><span>Questions fréquentes</span><span class="fold-hint">Gratuit, sources, limites</span></summary><div class="fold-body">
+  <details class="faq fold" id="faqSection"><summary class="fold-summary"><span>Questions fréquentes</span><span class="fold-hint">Gratuit, compte, sources, limites</span></summary><div class="fold-body">
     <h2 id="faqTitle">Questions fréquentes</h2>
-    <details><summary>Klaro est-il gratuit et faut-il créer un compte ?</summary>
-      <p>Scanner un produit et lire sa composition ne demande aucune inscription : ton historique reste dans ton navigateur. Un compte n'est demandé que pour l'analyse personnalisée, celle qui relit les compositions selon ta peau, tes cheveux et ce que tu évites.</p></details>
+    <details><summary>Klaro est-il gratuit ? Faut-il créer un compte ?</summary>
+      <p>Klaro est gratuit : tu ne paies rien pour l'utiliser. Scanner un produit, lire sa composition et consulter le dictionnaire ne demande même aucune inscription — ton historique reste dans ton navigateur.</p>
+      <p>Un compte est demandé pour l'analyse personnalisée, celle qui relit les compositions selon ta peau, tes cheveux et ce que tu évites. Elle est ouverte à tout le monde aujourd'hui. Plus tard, quelques fonctions avancées deviendront payantes : c'est ce qui nous permettra de rester indépendants, sans argent des marques.</p></details>
     <details><summary>Comment analyser un produit ?</summary>
       <p>Scanne le code-barres, cherche le produit par son nom, ou photographie sa liste d'ingrédients : chaque ingrédient t'est expliqué en mots simples.</p></details>
     <details><summary>D'où viennent les informations ?</summary>
@@ -1048,6 +1095,10 @@
   </div>
 
   <div class="profile" id="profileSection"></div>
+
+  <nav class="menu" id="profilMenu" aria-label="Réglages et informations"></nav>
+
+  <div id="compteSection"></div>
 
   <div class="quiz" id="quizSection">
     <div class="quiz-deco" aria-hidden="true">
@@ -1070,13 +1121,12 @@
     <div class="saved-list" id="savedList"></div>
   </div>
 
-  <details class="settings fold" id="settingsSection"><summary class="fold-summary"><span>Personnaliser Klaro</span><span class="fold-hint">Avatar, prénom, fond, décor</span></summary><div class="fold-body">
-    <div class="history-head"><span class="history-title">Apparence</span></div>
+  <details class="settings fold" id="settingsSection" open><summary class="fold-summary" hidden></summary><div class="fold-body">
     <p class="settings-note"><b>Personnalise Klaro :</b> choisis un fond, puis un décor — flocons, fleurs, feuilles ou soleil. En mode <b>Auto</b>, le décor suit les saisons. Ton choix est gardé sur ton appareil.</p>
     <div class="theme-row" id="themeRow"></div>
     <div class="decor-row" id="decorRow" role="group" aria-label="Choix du décor"></div>
-    <p class="perso-label">Mon avatar</p>
-    <div class="avatar-row" id="avatarRow" role="group" aria-label="Choix de l'avatar"></div>
+    <p class="perso-label">Ma couleur</p>
+    <div class="avatar-row" id="avatarRow" role="group" aria-label="Choix de la couleur du monogramme"></div>
     <p class="perso-label">Mon prénom d'accueil <span style="font-weight:500;color:var(--text-dim);">(optionnel, gardé sur ton appareil)</span></p>
     <div class="prenom-row">
       <input type="text" id="prenomInput" maxlength="24" placeholder="Ton prénom" aria-label="Ton prénom d'accueil" autocomplete="given-name">
@@ -1149,10 +1199,13 @@
   <div class="modal" role="dialog" aria-modal="true" aria-label="Confidentialité et données personnelles">
     <h2>Confidentialité et données personnelles</h2>
 
-    <p>Klaro est conçu pour fonctionner sans collecter tes données personnelles. Voici précisément ce qu'il en est.</p>
+    <p>Klaro collecte le strict minimum, et seulement quand c'est nécessaire. Voici précisément ce qu'il en est.</p>
 
-    <h4>Aucun compte, aucune inscription</h4>
-    <p>Tu peux utiliser Klaro sans créer de compte, sans mot de passe ni numéro de téléphone. Une adresse email n'est demandée que si tu choisis de nous écrire via le formulaire de contact, pour pouvoir te répondre.</p>
+    <h4>Scanner ne demande aucune inscription</h4>
+    <p>Tu peux scanner un produit, lire sa composition et consulter le dictionnaire sans créer de compte, sans mot de passe ni numéro de téléphone.</p>
+
+    <h4>Le compte et ton profil</h4>
+    <p>Un compte n'est demandé que pour l'analyse personnalisée. Dans ce cas nous enregistrons ton adresse e-mail et les réponses de ton profil — peau, cheveux, objectifs, ingrédients évités. Certaines touchent à ta santé : elles ne servent qu'à relire pour toi la composition des produits, et aucune marque n'y a accès. Chaque profil n'est lisible que par la personne connectée à son propre compte. Tu peux le supprimer à tout moment depuis l'application. <a href="privacy.html">Le détail complet est ici.</a></p>
 
     <h4>Ton historique de scans</h4>
     <p>La liste de tes derniers produits consultés est enregistrée uniquement <b>dans ton navigateur, sur ton appareil</b>. Elle n'est jamais envoyée sur un serveur, et personne d'autre que toi ne peut y accéder. Tu peux l'effacer à tout moment avec le bouton « Effacer ».</p>
@@ -1360,22 +1413,22 @@ const INGREDIENTS_DB = [
     explain:"Les gardiens anti-microbes des crèmes : ils empêchent bactéries et moisissures de transformer ton pot en soupe, et ils sont très efficaces à faible dose. Pourquoi Klaro les classe « à éviter » alors que certains restent autorisés en Europe ? Parce que des études montrent qu'ils peuvent imiter faiblement les œstrogènes, surtout les plus « longs » (propyl- et butylparaben) : l'Europe a interdit plusieurs parabènes, limité les autres, et banni le propyl- et le butylparaben des produits sans rinçage pour le siège des bébés de moins de 3 ans. Aucun lien direct avec un cancer n'est démontré aux doses autorisées, mais vu le doute, l'accumulation possible (crème + déodorant + maquillage) et l'existence d'alternatives, la précaution se défend — sans paniquer si tu finis un pot qui en contient." },
   { id:'triclosan', label:'Triclosan', status:'bad', aliases:['triclosan'],
     ctx:['cosmetique','menager'], expliMenager:"Dans un produit ménager ou un savon antibactérien, il sert à tuer les bactéries sur les surfaces ou les mains. Même vigilance que sur la peau : suspecté perturbateur endocrinien, il favorise aussi la résistance aux antibiotiques et finit dans l'eau. Un nettoyage classique au savon suffit dans la grande majorité des cas.",
-    explain:"Agent antibactérien. Suspecté perturbateur endocrinien et de favoriser la résistance aux antibiotiques. De plus en plus restreint en Europe." },
+    explain:"Un antibactérien si pratique qu'on l'a mis partout, du dentifrice aux planches à découper — et c'est précisément le problème. Suspecté d'être un perturbateur endocrinien, et de favoriser la résistance aux antibiotiques en entraînant les bactéries à lui survivre. De plus en plus restreint en Europe." },
   { id:'formaldehyde', label:'Formaldéhyde / libérateurs de formaldéhyde', status:'bad', aliases:['formaldehyde','formaldéhyde','dmdm hydantoin','quaternium-15','imidazolidinyl urea','diazolidinyl urea'],
     ctx:['cosmetique','menager'], expliMenager:"Dans un produit ménager, le formaldéhyde ou ses libérateurs servent de conservateurs ou de désinfectants. C'est un gaz irritant pour les yeux et les voies respiratoires, classé cancérigène en exposition répétée : aère bien pendant et après l'usage, et évite de le respirer de près.",
-    explain:"Le formaldéhyde est classé cancérigène par le Centre International de Recherche sur le Cancer en cas d'exposition répétée. Certains conservateurs en libèrent lentement sans le nommer directement." },
+    explain:"Le conservateur qui ne dit pas son nom : certains ingrédients ne contiennent pas de formaldéhyde, ils en libèrent lentement dans le pot, au fil des mois. Or le formaldéhyde est classé cancérigène par le Centre international de recherche sur le cancer en cas d'exposition répétée. Il faut donc connaître les noms de ses libérateurs pour le repérer, puisqu'il n'est pas écrit." },
   { id:'bha_bht', label:'BHA / BHT', status:'bad', aliases:['bha','bht','e320','e321','butylated hydroxyanisole','butylated hydroxytoluene'],
     ctx:['alimentaire','cosmetique'], statusCosmetique:"caution", labelCosmetique:"BHA (acide salicylique)", labelAlimentaire:"BHA / BHT (E320, E321)", aliasesCosmetique:['bha','bht'], aliasesAlimentaire:['bha','bht','e320','e321','butylated hydroxyanisole','butylated hydroxytoluene'], expliCosmetique:"Sur un soin de la peau, « BHA » désigne presque toujours l'acide salicylique, l'exfoliant qui pénètre dans les pores et aide contre points noirs et imperfections. Efficace, mais il peut assécher ou irriter si on en met trop souvent. Petit piège d'étiquette : dans une liste INCI, BHA et BHT peuvent aussi nommer des antioxydants qui protègent la formule (surtout dans les rouges à lèvres) — ce n'est alors pas l'exfoliant. Dans le doute, cherche « salicylic acid » dans la liste : c'est lui, le vrai BHA de la peau.", expliAlimentaire:"Dans un aliment, BHA (E320) et BHT (E321) sont des antioxydants de synthèse qui empêchent les graisses de rancir, par exemple dans des biscuits ou des céréales. Le BHA est classé « cancérigène possible » par le Centre International de Recherche sur le Cancer et suspecté perturbateur endocrinien. Rien à voir avec l'acide salicylique des soins de la peau : même sigle, autre molécule, autre histoire.",
-    explain:"Antioxydants de synthèse. Le BHA est classé « cancérigène possible » par le Centre International de Recherche sur le Cancer et suspecté perturbateur endocrinien." },
+    explain:"Deux antioxydants de synthèse qui empêchent les corps gras d'une formule de rancir. Le BHA est classé « cancérigène possible » par le Centre international de recherche sur le cancer, et suspecté d'être un perturbateur endocrinien. Le bénéfice est pour le produit, le doute est pour toi." },
   { id:'oxybenzone', label:'Oxybenzone', status:'bad', aliases:['oxybenzone','benzophenone-3','benzophénone-3'],
     ctx:['cosmetique'],
     explain:"Filtre solaire chimique : il absorbe les UV au lieu de les réfléchir comme un bouclier. Il protège, mais il passe aussi en partie dans le sang après application, et des études soulèvent des questions sur un possible effet perturbateur endocrinien, c'est-à-dire capable d'interférer avec les hormones. Il est aussi toxique pour les coraux, au point d'être interdit dans certaines zones, comme à Hawaï. En Europe, il reste autorisé à concentration limitée ; Klaro le classe « à éviter » par précaution, parce qu'il existe des filtres plus récents et mieux tolérés pour le même travail." },
   { id:'resorcinol', label:'Résorcinol', status:'bad', aliases:['resorcinol','résorcinol'],
     ctx:['cosmetique'],
-    explain:"Utilisé dans certaines teintures et soins anti-imperfections. Suspecté perturbateur endocrinien (thyroïde) et irritant pour la peau." },
+    explain:"On le croise surtout dans les teintures et certains soins anti-imperfections. Suspecté de perturber la thyroïde, et irritant pour la peau. Le cuir chevelu absorbe bien, et une coloration se répète toutes les six semaines : c'est la répétition qui compte ici, plus qu'une application isolée." },
   { id:'toluene', label:'Toluène', status:'bad', aliases:['toluene','toluène'],
     ctx:['cosmetique','menager'], expliMenager:"Dans un produit ménager, une peinture ou une colle, le toluène sert de solvant. Il s'évapore vite et se respire : neurotoxique en exposition répétée, déconseillé pendant la grossesse. Aère largement et évite de travailler le nez dessus.", exclude:['toluene-2,5-diamine'],
-    explain:"Solvant utilisé notamment dans les vernis à ongles. Neurotoxique en cas d'exposition répétée par inhalation, déconseillé pendant la grossesse." },
+    explain:"Le solvant qui donne son odeur si reconnaissable au vernis à ongles — cette odeur, c'est lui qui s'évapore et que tu respires. Neurotoxique en cas d'exposition répétée par inhalation, et déconseillé pendant la grossesse. Dans un salon mal aéré, l'exposition n'est pas la même qu'à la maison une fois par mois." },
   { id:'hydroquinone', label:'Hydroquinone', status:'bad', aliases:['hydroquinone'],
     ctx:['cosmetique'],
     explain:"Agent éclaircissant interdit dans les cosmétiques dans l'Union européenne (sauf usage professionnel très encadré pour ongles artificiels), en raison de risques d'irritation sévère et de préoccupations à long terme. Si tu le vois sur une étiquette en Europe, prudence : le produit n'est probablement pas conforme." },
@@ -1420,19 +1473,19 @@ const INGREDIENTS_DB = [
     explain:"En cosmétique : régulateur de pH présent en quantité infime, neutralisé dans la formule finale. Sa présence en fin de liste est normale et, à cette dose, généralement bien tolérée. En revanche, à l'état pur ou dans les déboucheurs et nettoyants pour four, il est extrêmement corrosif : brûlures graves au contact de la peau et des yeux." },
   { id:'naphthalene', label:'Naphtalène', status:'bad', aliases:['naphthalene','naphtalène'],
     ctx:['menager'],
-    explain:"Utilisé dans les boules antimites et certains désodorisants. Classé cancérigène possible par le Centre International de Recherche sur le Cancer ; toxique par inhalation prolongée." },
+    explain:"L'odeur des boules antimites, celle des vieilles armoires. Classé cancérigène possible par le Centre international de recherche sur le cancer, et toxique par inhalation prolongée. Une armoire fermée concentre précisément ce qu'il ne faudrait pas respirer longtemps." },
   { id:'glycol_ethers', label:'Éthers de glycol (2-butoxyéthanol)', status:'caution', aliases:['2-butoxyethanol','butoxyethanol','éther de glycol'],
     ctx:['menager'],
-    explain:"Solvant présent dans certains nettoyants vitres et dégraissants. Peut affecter le sang et les reins en cas d'exposition répétée par inhalation ; aérer systématiquement pendant l'usage." },
+    explain:"Le solvant des nettoyants vitres et des dégraissants : il dissout ce que l'eau seule ne décolle pas. En contrepartie, une exposition répétée par inhalation peut affecter le sang et les reins. La bonne habitude tient en un geste : ouvrir la fenêtre pendant qu'on nettoie." },
   { id:'quats', label:'Ammoniums quaternaires (« quats »)', status:'caution', aliases:['quaternary ammonium','benzalkonium chloride','chlorure de benzalkonium'],
     ctx:['menager','cosmetique'], expliCosmetique:"Sur la peau ou les cheveux, un ammonium quaternaire comme le chlorure de benzalkonium sert de conservateur ou d'agent démêlant. Aux doses cosmétiques, il est généralement bien toléré, mais il peut irriter les peaux sensibles et les yeux : évite le contact direct avec les yeux.",
-    explain:"Désinfectants courants dans les lingettes et sprays antibactériens. Peuvent irriter la peau et les voies respiratoires, et sont associés à un risque accru de sensibilisation type asthme en cas d'usage fréquent et prolongé." },
+    explain:"Les désinfectants des lingettes et des sprays antibactériens, ceux qui promettent « 99,9 % des bactéries ». Ils irritent la peau et les voies respiratoires, et un usage fréquent et prolongé est associé à un risque accru de sensibilisation de type asthme. Un spray quotidien dans une cuisine fermée n'est pas un geste anodin." },
   { id:'perchloroethylene', label:'Perchloroéthylène', status:'bad', aliases:['perchloroethylene','tetrachloroethylene','perchloroéthylène'],
     ctx:['menager'],
-    explain:"Solvant utilisé au pressing et dans certains détachants. Classé cancérigène probable, toxique pour le système nerveux en cas d'exposition répétée." },
+    explain:"Le solvant du nettoyage à sec, responsable de l'odeur caractéristique d'un vêtement qui revient du pressing. Classé cancérigène probable, et toxique pour le système nerveux en cas d'exposition répétée. Aérer un vêtement avant de le ranger dans la penderie coûte peu." },
   { id:'dea_tea', label:'DEA / TEA (diéthanolamine, triéthanolamine)', status:'caution', aliases:['diethanolamine','triethanolamine','diéthanolamine','triéthanolamine'],
     ctx:['cosmetique'],
-    explain:"La triéthanolamine (TEA) sert surtout à ajuster le pH et reste autorisée en Europe à faible dose. Le point de vigilance porte sur la diéthanolamine (DEA) et ses dérivés, qui peuvent réagir avec d'autres composants pour former des nitrosamines, substances cancérigènes. Les dérivés de DEA sont interdits dans les cosmétiques européens." },
+    explain:"Deux cousines qu'on confond souvent. La triéthanolamine (TEA) ajuste le pH, reste autorisée en Europe à faible dose, et ne pose pas de problème particulier. La diéthanolamine (DEA) et ses dérivés, eux, peuvent réagir avec d'autres composants pour former des nitrosamines, substances cancérigènes : ils sont interdits dans les cosmétiques européens. Lire la première lettre suffit." },
 
   // --- Cosmétique : compléments à éviter ou surveiller ---
   { id:'coal_tar', label:'Colorants dérivés du goudron de houille (CI xxxxx)', status:'bad', aliases:['coal tar','ci 12','ci 15','ci 42090','ci 19140'],
@@ -1443,22 +1496,22 @@ const INGREDIENTS_DB = [
     explain:"Dérivé de la vitamine A utilisé comme anti-âge. Certaines études suggèrent qu'il pourrait accélérer le développement de lésions cutanées en cas d'exposition au soleil juste après application — à réserver de préférence à une utilisation le soir." },
   { id:'talc', label:'Talc', status:'caution', aliases:['talc'],
     ctx:['cosmetique','alimentaire'], expliAlimentaire:"Dans un aliment, le talc (E553b) sert d'antiagglomérant ou d'enrobage, par exemple sur certains bonbons ou chewing-gums, en très petite quantité avalée. Aux doses utilisées, aucun risque particulier n'a été identifié par ingestion. La vigilance du talc concerne surtout la poudre qu'on respire, pas celle qu'on avale en quantité minuscule.",
-    explain:"Minéral utilisé pour l'absorption et la texture poudrée. Généralement bien toléré quand il est correctement raffiné, mais des contaminations historiques par de l'amiante dans du talc non conforme ont soulevé des inquiétudes ; à éviter par précaution sous forme de poudre libre inhalable, notamment chez le nourrisson." },
+    explain:"De la roche broyée en poudre, qui absorbe et fait glisser. Bien raffiné, il est généralement bien toléré. Le problème historique n'est pas le talc lui-même mais son voisin de gisement, l'amiante, qui a contaminé des lots non conformes. Par précaution, on évite les poudres libres qu'on peut respirer, et surtout près d'un nourrisson." },
   { id:'phthalates', label:'Phtalates (souvent cachés dans « parfum »)', status:'bad', aliases:['phthalate','diethyl phthalate','dep ','phtalate'],
     ctx:['cosmetique','menager'], expliMenager:"Dans un produit ménager ou un plastique souple (rideau de douche, revêtement), les phtalates servent à assouplir la matière ou à fixer le parfum. Perturbateurs endocriniens avérés, plusieurs sont interdits ou restreints en Europe ; ils migrent lentement dans la poussière de la maison, d'où l'intérêt d'aérer et de passer l'aspirateur régulièrement.",
-    explain:"Substances utilisées pour fixer les parfums ou assouplir certains plastiques. Perturbateurs endocriniens avérés, plusieurs sont déjà interdits ou restreints dans l'Union Européenne." },
+    explain:"Ils assouplissent les plastiques et fixent les parfums pour qu'ils tiennent toute la journée. Perturbateurs endocriniens avérés, plusieurs sont déjà interdits ou restreints dans l'Union européenne. Les autres se cachent le plus souvent derrière le seul mot « parfum », qui n'a pas à détailler ce qu'il contient." },
   { id:'mit_mci', label:'Methylisothiazolinone / Methylchloroisothiazolinone (MIT/MCI)', status:'bad', aliases:['methylisothiazolinone','methylchloroisothiazolinone','kathon'],
     ctx:['cosmetique','menager'], expliMenager:"Dans une peinture, une lessive ou un nettoyant, ces conservateurs empêchent le produit de moisir dans son bidon. Ce sont aussi de grands allergènes de contact : si tes mains rougissent ou démangent après le ménage, ils font partie des suspects, et des gants changent la donne.",
     explain:"Conservateurs très efficaces contre bactéries et champignons, mais reconnus comme l'une des causes principales d'allergies cutanées de contact en Europe. Le MIT est interdit dans les produits « sans rinçage » (crèmes, laits) en UE depuis 2017 ; sa présence dans un tel produit signale un défaut de conformité." },
   { id:'ppd', label:'Paraphénylènediamine (PPD)', status:'bad', aliases:['phenylenediamine','ppd','paraphénylènediamine','toluene-2,5-diamine'],
     ctx:['cosmetique'],
-    explain:"Colorant utilisé dans la grande majorité des teintures capillaires permanentes foncées. Cause fréquente d'allergies parfois sévères (œdème du visage), et des études animales soulèvent des interrogations sur un possible effet cancérigène à très forte exposition répétée — sa concentration est strictement encadrée dans l'UE." },
+    explain:"Le pigment qui permet aux colorations permanentes de tenir sur les cheveux foncés : presque toutes en contiennent. Cause fréquente d'allergies, parfois sévères, avec œdème du visage. Des études animales soulèvent par ailleurs des interrogations sur un possible effet cancérigène à très forte exposition répétée, et sa concentration est strictement encadrée dans l'Union européenne. C'est l'ingrédient qui justifie le test derrière l'oreille 48 heures avant, celui que tout le monde saute." },
   { id:'cocamide_dea', label:'Cocamide DEA', status:'bad', aliases:['cocamide dea'],
     ctx:['cosmetique','menager'], expliMenager:"Dans un liquide vaisselle ou un nettoyant, il aide à faire mousser et à épaissir. Le souci est le même que dans les shampoings : il peut réagir avec d'autres composants pour former des nitrosamines, des substances cancérigènes. Des gants protègent tes mains pendant la vaisselle.",
-    explain:"Agent moussant courant dans les shampoings et savons liquides. Classé cancérigène possible par le Centre International de Recherche sur le Cancer, car il peut réagir avec d'autres composants du produit pour former des nitrosamines, des substances cancérigènes." },
+    explain:"Un agent moussant tiré de l'huile de coco — l'origine naturelle ne fait pas tout. Classé cancérigène possible par le Centre international de recherche sur le cancer, parce qu'il peut réagir avec d'autres composants du même flacon pour former des nitrosamines, des substances cancérigènes." },
   { id:'ethoxylated', label:'Ingrédients « -eth- » (ex : laureth, PEG)', status:'caution', aliases:['laureth','ceteareth','steareth'],
     ctx:['cosmetique','menager'], expliMenager:"Dans un produit ménager, le suffixe « -eth- » signale le même procédé de fabrication que dans les cosmétiques, avec de possibles traces de 1,4-dioxane, classé cancérigène possible. Ce n'est pas un ingrédient ajouté volontairement, donc jamais écrit sur l'étiquette : un point de vigilance, pas une raison de paniquer.",
-    explain:"Le suffixe « -eth- » indique un ingrédient éthoxylé (fabriqué avec de l'oxyde d'éthylène). Le procédé de fabrication peut laisser des traces de 1,4-dioxane, une substance classée cancérigène possible — non intentionnellement ajoutée, donc jamais indiquée sur l'étiquette, mais un point de vigilance connu des toxicologues." },
+    explain:"Le « -eth- » planté au milieu d'un nom — laureth, ceteareth, steareth — ne dit pas ce qu'est l'ingrédient, mais comment il a été fabriqué : avec de l'oxyde d'éthylène. Le procédé peut laisser des traces de 1,4-dioxane, classé cancérigène possible. Comme ce n'est pas un ingrédient ajouté, il ne figure jamais sur l'étiquette : c'est un point connu des toxicologues, pas une mention à chercher." },
   { id:'synthetic_musk', label:'Muscs synthétiques', status:'caution', aliases:['musk ketone','musc cétone','galaxolide','tonalide'],
     ctx:['cosmetique','menager'], expliMenager:"Dans une lessive ou un adoucissant, les muscs synthétiques donnent ce parfum « propre » qui reste longtemps sur le linge. Suspectés de s'accumuler dans le corps et dans l'environnement, ils finissent aussi dans l'eau de rinçage. Si tu aimes le linge qui sent bon sans eux, les versions sans parfum ou parfumées plus simplement existent.",
     explain:"Composants parfumants de synthèse très utilisés pour leur odeur persistante. Suspectés de s'accumuler dans les tissus graisseux du corps humain et dans l'environnement (bioaccumulation), un sujet suivi de près par les autorités européennes." },
@@ -1466,25 +1519,25 @@ const INGREDIENTS_DB = [
   // --- Alimentaire : compléments ---
   { id:'caramel_e150d', label:'Caramels colorants (E150a à E150d)', status:'caution', origin:'vegetal', aliases:['e150a','e150b','e150c','e150d','caramel iv','caramel ordinaire','colorant caramel','caramel colour','caramel color','colorant : caramel'],
     ctx:['alimentaire','cosmetique'], statusCosmetique:"good", aliasesCosmetique:['caramel','caramel colour','caramel color'], expliCosmetique:"Sur la peau ou les cheveux, le caramel est simplement un colorant brun d'origine sucrière, utilisé pour teinter une formule. Bien toléré en application ; le débat sur le 4-méthylimidazole concerne les sodas qu'on boit en quantité, pas la crème qu'on étale.",
-    explain:"Colorant brun utilisé notamment dans les sodas de type cola. Peut contenir du 4-méthylimidazole, une substance suspectée cancérigène à forte dose, surveillée notamment par les autorités californiennes." },
+    explain:"Le brun des colas, obtenu en chauffant du sucre — mais pas comme dans une casserole. Certains procédés industriels laissent du 4-méthylimidazole, suspecté cancérigène à forte dose, surveillé notamment par les autorités californiennes." },
   { id:'carrageenan', label:'Carraghénanes (E407)', status:'caution', aliases:['carrageenan','carraghénane','e407'],
     ctx:['alimentaire','cosmetique'], statusCosmetique:"good", expliCosmetique:"Sur la peau ou dans un dentifrice, les carraghénanes (extraits d'algues rouges) servent d'épaississants pour donner une belle texture. Bien tolérés en application ; le débat scientifique porte sur l'intestin quand on en avale beaucoup, pas sur la peau.",
-    explain:"Épaississant d'origine végétale (algues) courant dans les produits laitiers et végétaux. Certaines études suggèrent un possible effet inflammatoire sur l'intestin en grande quantité, un sujet encore débattu scientifiquement." },
+    explain:"De la colle alimentaire tirée d'une algue rouge : c'est elle qui empêche ton lait végétal de se séparer en deux couches au fond du frigo. Quelques études suggèrent un possible effet irritant sur l'intestin en grande quantité, un sujet encore débattu entre scientifiques." },
   { id:'acesulfame_sucralose', label:'Édulcorants artificiels (Acésulfame K, Sucralose)', status:'caution', aliases:['acesulfame','acésulfame','e950','sucralose','e955','e952','cyclamate','e954','saccharine'],
     ctx:['alimentaire','cosmetique'], statusCosmetique:"good", expliCosmetique:"Dans un dentifrice ou un bain de bouche, ces édulcorants donnent un goût sucré sans sucre, pour que le produit soit agréable sans nourrir les caries. On les recrache : l'exposition n'a rien à voir avec un soda light avalé tous les jours.",
-    explain:"Édulcorants de synthèse sans sucre ni calorie. Considérés sûrs par les autorités sanitaires aux doses autorisées, mais des études explorent encore leur effet possible sur le microbiote intestinal à long terme." },
+    explain:"Du sucré sans sucre : ces molécules trompent les récepteurs de ta langue sans apporter une calorie. Les autorités les considèrent sûres aux doses autorisées. La question ouverte n'est plus leur toxicité, mais leur effet à long terme sur la flore intestinale, encore à l'étude." },
 
   { id:'peg', label:'PEG (Polyéthylène glycol)', status:'caution', aliases:['peg-','polyethylene glycol','polyéthylène glycol'],
     ctx:['cosmetique','menager'], expliMenager:"Dans un produit ménager, les PEG servent d'épaississants ou aident les ingrédients à se mélanger. Même remarque que pour les cosmétiques : le PEG lui-même n'est pas considéré toxique, mais sa fabrication peut laisser des traces d'une substance potentiellement cancérigène.",
-    explain:"Agents texturants. Peuvent être contaminés lors de la fabrication par une substance potentiellement cancérigène — le PEG lui-même n'est pas considéré toxique." },
+    explain:"Les agents de texture, ceux qui font la différence entre une crème onctueuse et une crème grumeleuse. Le PEG lui-même n'est pas considéré comme toxique ; le point de vigilance est sa fabrication, qui peut laisser des traces d'une substance potentiellement cancérigène." },
   { id:'benzoyl_peroxide', label:'Peroxyde de benzoyle', status:'caution', aliases:['benzoyl peroxide','peroxyde de benzoyle'],
     ctx:['cosmetique'],
-    explain:"Efficace contre l'acné inflammatoire, mais peut assécher, irriter et décolorer les tissus (vêtements, serviettes)." },
+    explain:"L'artillerie lourde contre l'acné inflammatoire : il prive de son oxygène la bactérie responsable, et ça fonctionne vraiment. En échange il assèche, il irrite, et il décolore tout ce qu'il touche. Ton oreiller et tes serviettes s'en souviendront — mieux vaut les choisir blancs." },
 
   // --- Cosmétique : bons actifs ---
   { id:'salicylic_acid', label:'Acide salicylique', status:'caution', aliases:['salicylic acid','acide salicylique'],
     ctx:['cosmetique'],
-    explain:"Exfoliant qui pénètre les pores et réduit points noirs et acné. Efficace, mais peut irriter ou assécher la peau à trop forte concentration ou en usage trop fréquent." },
+    explain:"Le seul exfoliant qui aime le gras : soluble dans l'huile, il descend à l'intérieur du pore nettoyer là où les autres restent sur le pas de la porte. Redoutable sur les points noirs et l'acné. Son défaut est exactement sa qualité : trop concentré ou trop souvent, il décape, et la peau tire." },
   { id:'niacinamide', label:'Niacinamide (vitamine B3)', status:'good', aliases:['niacinamide','nicotinamide'],
     ctx:['cosmetique','alimentaire'], expliAlimentaire:"Dans un aliment ou un complément, la niacinamide est tout simplement la vitamine B3, ajoutée pour enrichir par exemple des céréales ou des boissons. Aux doses alimentaires, elle est bien tolérée et utile au métabolisme ; les bouffées de chaleur dont on parle concernent surtout sa cousine, l'acide nicotinique, à forte dose.",
     explain:"La vitamine B3, l'amie des peaux qui brillent trop ou rougissent vite : elle aide à calmer, à réguler le sébum (le gras naturel de la peau) et à renforcer le « mur » protecteur de la peau. En général bien tolérée, même par les peaux sensibles — mais plus n'est pas toujours mieux, inutile de viser des doses extrêmes." },
@@ -1519,25 +1572,25 @@ const INGREDIENTS_DB = [
     explain:"Le blanc éclatant des bonbons, des dragées et des dentifrices. En alimentaire (E171), il est interdit dans l'Union européenne depuis 2022 : l'EFSA n'a pas pu exclure un risque de dommage à l'ADN lié à ses nanoparticules, sans qu'un danger précis soit démontré aux doses consommées — c'est une interdiction de précaution, pas la preuve qu'un bonbon d'avant 2022 était toxique. En cosmétique et en crème solaire (CI 77891), il reste autorisé : sur la peau, il forme un bouclier minéral anti-UV généralement bien toléré, avec parfois un léger voile blanc. La précaution concerne les sprays et les poudres, qu'on peut inhaler : mieux vaut les éviter, surtout pour les enfants." },
   { id:'trans_fat', label:'Huiles partiellement hydrogénées (gras trans)', status:'bad', aliases:['huile partiellement hydrogénée','partially hydrogenated oil','partially hydrogenated vegetable oil'],
     ctx:['alimentaire','cosmetique'], statusCosmetique:"good", labelCosmetique:"Huiles hydrogénées (cosmétique)", labelAlimentaire:"Huiles partiellement hydrogénées (gras trans)", aliasesCosmetique:['hydrogenated vegetable oil','huile végétale hydrogénée','huile hydrogénée','hydrogenated castor oil','huile de ricin hydrogénée','hydrogenated coconut oil','hydrogenated palm oil'], aliasesAlimentaire:['huile partiellement hydrogénée','huiles partiellement hydrogénées','partiellement hydrogénée','partiellement hydrogénées','partially hydrogenated oil','partially hydrogenated vegetable oil','partially hydrogenated'], expliCosmetique:"Sur la peau, une huile hydrogénée est une huile rendue plus solide et stable, qui nourrit et donne de la tenue à un baume ou un rouge à lèvres, comme un beurre végétal. Bien tolérée en application : le problème des gras trans concerne ce qu'on avale, pas ce qu'on étale.",
-    explain:"Graisses artificielles qui augmentent le risque cardiovasculaire plus que les graisses saturées naturelles. Interdites ou très limitées dans plusieurs pays, dont la France depuis 2020." },
+    explain:"Des huiles liquides durcies par l'industrie pour tenir des mois en rayon. Le corps, lui, ne sait pas quoi en faire : elles augmentent le risque cardiovasculaire davantage que les graisses saturées naturelles. Interdites ou très limitées dans plusieurs pays, dont la France depuis 2020." },
   { id:'potassium_bromate', label:'Bromate de potassium', status:'bad', aliases:['potassium bromate','bromate de potassium'],
     ctx:['alimentaire'],
-    explain:"Agent de traitement de la farine, cancérigène possible, interdit dans l'Union Européenne." },
+    explain:"Un additif qui donnait du volume au pain industriel en renforçant le gluten. Classé cancérigène possible, il est interdit dans l'Union européenne depuis des décennies. S'il apparaît sur un produit, c'est qu'il vient de loin." },
   { id:'aspartame', label:'Aspartame (E951)', status:'caution', aliases:['aspartame','e951'],
     ctx:['alimentaire'],
-    explain:"Édulcorant artificiel classé « cancérigène possible » par le Centre International de Recherche sur le Cancer en 2023, tout en étant considéré par les autorités sanitaires comme sans danger aux doses journalières admises — deux évaluations qui ne portent pas exactement sur la même question, d'où la confusion fréquente." },
+    explain:"Deux cents fois plus sucré que le sucre, donc présent en quantités minuscules : c'est lui, le goût des sodas « zéro ». Classé « cancérigène possible » par le Centre international de recherche sur le cancer en 2023, tout en restant considéré sans danger aux doses journalières admises par les autorités sanitaires. Les deux évaluations ne répondent pas à la même question — l'une dit « un risque est-il envisageable ? », l'autre « à quelle dose ? » — d'où la confusion générale." },
   { id:'sodium_benzoate', label:'Benzoates (E210 à E213)', status:'caution', origin:'synthetique', aliases:['sodium benzoate','benzoate de sodium','e210','e211','e212','e213','acide benzoïque'],
     ctx:['cosmetique','alimentaire'], statusCosmetique:"good", expliCosmetique:"Sur la peau, c'est un conservateur courant et bien toléré, souvent associé au sorbate de potassium dans les formules douces, y compris pour enfants. Le souci du benzène concerne les boissons qu'on avale, pas ta crème.", expliAlimentaire:"Dans un aliment ou une boisson, ce conservateur (E210 à E213) empêche moisissures et bactéries de s'installer. Le point de vigilance : associé à la vitamine C dans une boisson exposée à la chaleur ou à la lumière, il peut former du benzène, une substance cancérigène. C'est l'association, pas le benzoate seul, qui pose question.",
-    explain:"En cosmétique : conservateur courant, bien toléré, souvent associé au sorbate de potassium dans les formules douces. En alimentaire : associé à la vitamine C dans une boisson exposée à la chaleur ou à la lumière, il peut former du benzène, une substance cancérigène." },
+    explain:"Un conservateur qui empêche levures et moisissures de s'installer. Bien toléré en lui-même. Le point de vigilance est une rencontre précise : associé à la vitamine C dans une boisson restée au chaud ou à la lumière, il peut former du benzène, une substance cancérigène. Seuls ces deux-là réunis posent problème." },
   { id:'azo_dyes', label:'Colorants azoïques (E102, E104, E110, E122, E124, E129)', status:'bad', origin:'synthetique', aliases:['e102','e104','e110','e122','e124','e129','tartrazine','jaune orangé s','azorubine','ponceau 4r','rouge allura','jaune de quinoléine'],
     ctx:['alimentaire','cosmetique'], statusCosmetique:"caution", expliCosmetique:"Sur la peau ou les lèvres, ces colorants de synthèse donnent des couleurs franches au maquillage ou aux teintures. Ils peuvent provoquer des allergies de contact chez les personnes sensibles. La mention sur l'activité et l'attention des enfants concerne les aliments et boissons qu'ils avalent, pas le rouge à lèvres.",
-    explain:"Colorants de synthèse qui doivent porter en Europe la mention « peut avoir des effets indésirables sur l'activité et l'attention chez les enfants ». À éviter en particulier dans les produits destinés aux enfants." },
+    explain:"Les couleurs vives des bonbons et des sirops. Ils sont les seuls additifs que l'Europe oblige à porter un avertissement sur l'emballage : « peut avoir des effets indésirables sur l'activité et l'attention chez les enfants ». Quand une réglementation impose une phrase pareille, c'est le signal le plus clair qu'on puisse avoir — à éviter en priorité dans ce qui est destiné aux enfants." },
   { id:'sulfites', label:'Sulfites (E220-E228)', status:'caution', aliases:['e220','e221','e222','e223','e224','e226','e227','e228','sulfite'],
     ctx:['alimentaire','cosmetique'], expliCosmetique:"Sur les cheveux ou la peau, les sulfites servent d'antioxydants, par exemple dans certaines colorations, pour éviter que la formule ne s'oxyde. Ils peuvent irriter ou déclencher une réaction chez les personnes sensibles, comme dans le vin, mais par contact cette fois.",
     explain:"Les sulfites, ce sont les gardiens anti-brunissement : ils empêchent les fruits secs de noircir et aident le vin à se conserver, comme le filet de citron sur une pomme coupée, en version industrielle. La plupart des gens les tolèrent sans souci aux doses alimentaires, mais chez les personnes sensibles — notamment asthmatiques — ils peuvent déclencher toux, gêne respiratoire ou réactions allergiques. C'est pour ça que « contient des sulfites » est écrit en gros sur les bouteilles : si tu sais que tu y réagis, c'est l'étiquette à lire en premier." },
   { id:'msg', label:'Glutamate monosodique (E621)', status:'caution', aliases:['e621','monosodium glutamate','glutamate monosodique'],
     ctx:['alimentaire'],
-    explain:"Exhausteur de goût considéré sûr aux doses habituelles par les autorités sanitaires, mais certaines personnes rapportent des maux de tête après consommation, un lien encore débattu scientifiquement." },
+    explain:"L'additif le plus accusé à tort de l'histoire de l'alimentation : c'est lui, le fameux goût umami des bouillons, des chips et des plats asiatiques. Les autorités sanitaires le considèrent sûr aux doses habituelles. Certaines personnes rapportent des maux de tête après un repas très chargé, mais ce lien n'a jamais été confirmé en conditions contrôlées." },
   { id:'palm_oil_refined', label:'Huile de palme', status:'caution', aliases:['huile de palme','graisse de palme','palme','palm oil','palm fat','elaeis guineensis'],
     ctx:['alimentaire','cosmetique'], expliCosmetique:"Sur la peau, l'huile de palme (souvent écrite Elaeis guineensis) nourrit et donne de la consistance aux savons et baumes. Bien tolérée en général, parfois un peu riche pour les peaux à tendance acnéique. Le débat la concernant est surtout environnemental (déforestation) et alimentaire, pas cutané.",
     explain:"À limiter, sans en faire un poison. L'huile de palme est riche en graisses saturées (environ la moitié) : de temps en temps, ce n'est pas un drame, mais on la retrouve partout — chips, biscuits, pâtes à tartiner, plats préparés — donc on en consomme vite beaucoup sans s'en rendre compte, ce qui n'aide ni le cœur ni le poids. S'ajoute le souci pour la planète : sa production a détruit beaucoup de forêts tropicales. Et quand elle est raffinée à très haute température, des substances indésirables peuvent se former (esters glycidyliques, 3-MCPD) : l'Europe les limite strictement dans les huiles raffinées. Quand tu peux choisir un produit du quotidien sans huile de palme, c'est le meilleur réflexe. Dans un lait infantile, sa présence est encadrée et les substances de raffinage sont limitées encore plus strictement pour les bébés : pas de panique, le choix d'un lait se discute avec le pédiatre." },
@@ -1546,33 +1599,33 @@ const INGREDIENTS_DB = [
     explain:"Le sucre qui ne dit pas son nom. La maltodextrine est une poudre tirée de l'amidon (maïs, blé, pomme de terre) qu'on met dans les chips, les sauces, les plats préparés ou les boissons sportives pour donner de la texture et du volume. Elle n'est pas toxique, mais elle fait monter la glycémie encore plus vite que le sucre de table (index glycémique très élevé, autour de 85 à 105). Résultat : fringales, coup de pompe, et un produit qui a l'air « sans sucre » alors qu'il agit comme du sucre. De temps en temps, pas de souci ; tous les jours sans le savoir, c'est à limiter, surtout si tu surveilles ton poids ou ta glycémie." },
   { id:'phosphates', label:'Phosphates ajoutés (E338-E343, E450-E452)', status:'caution', aliases:['diphosphates','diphosphate','e338','e339','e340','e341','e343','e450','e451','e452','acide phosphorique','phosphoric acid'],
     ctx:['alimentaire','cosmetique','menager'], statusCosmetique:"good", expliCosmetique:"Sur la peau, l'acide phosphorique sert en quantité infime à régler le pH de la formule, neutralisé au final. À cette dose, généralement bien toléré : rien à voir avec les phosphates ajoutés aux sodas et charcuteries qu'on avale.", expliMenager:"Dans un produit ménager ou une lessive, les phosphates adoucissaient l'eau et boostaient le nettoyage, mais ils nourrissent les algues dans les rivières : ils sont très limités dans les lessives en Europe. Ceux qui restent dans certains produits professionnels partent directement dans l'eau de rinçage.",
-    explain:"Utilisés comme acidifiants dans les sodas et comme correcteurs de texture dans la charcuterie et le fromage fondu. Une consommation excessive et répétée est associée par certaines études à un risque cardiovasculaire et rénal accru, en particulier chez les personnes ayant déjà une fonction rénale fragile." },
+    explain:"Ils acidifient les sodas et empêchent le jambon de rendre son eau à la cuisson. Pris isolément, aucun problème ; le souci vient du cumul, car on en trouve dans beaucoup de produits transformés à la fois. Une consommation excessive et répétée est associée par certaines études à un risque cardiovasculaire et rénal accru, en particulier chez les personnes dont les reins sont déjà fragiles." },
   { id:'tbhq', label:'TBHQ (E319)', status:'caution', aliases:['tbhq','e319','tertiary butylhydroquinone'],
     ctx:['alimentaire','cosmetique'], expliCosmetique:"Dans un rouge à lèvres ou un baume, le TBHQ est un antioxydant qui empêche les huiles de rancir. Les quantités sont minuscules et l'exposition surtout sur les lèvres ; le débat scientifique porte principalement sur l'ingestion répétée dans les aliments industriels.",
-    explain:"Conservateur antioxydant utilisé notamment dans les huiles et snacks industriels. Autorisé aux doses réglementées, mais des études animales à forte dose ont montré des effets sur le comportement, ce qui alimente un débat sur son usage à long terme chez l'humain." },
+    explain:"Un antioxydant de synthèse qui empêche les huiles de rancir dans les produits frits et les plats préparés. Autorisé et encadré par une dose journalière stricte, qu'on dépasse difficilement dans une alimentation ordinaire. Reste surveillé pour ses effets à fortes doses." },
   { id:'cmc', label:'Carboxyméthylcellulose (E466)', status:'caution', aliases:['e466','carboxymethylcellulose','carboxyméthylcellulose'],
     ctx:['alimentaire','cosmetique'], statusCosmetique:"good", expliCosmetique:"Sur la peau ou dans un dentifrice, la carboxyméthylcellulose est un épaississant qui donne une texture agréable et stable. Bien tolérée en application ; les recherches sur la barrière intestinale concernent ce qu'on avale en quantité, pas ce qu'on étale ou recrache.",
-    explain:"Épaississant très courant dans les produits laitiers et industriels. Des recherches récentes explorent un possible effet négatif sur la barrière intestinale et le microbiote en cas de consommation importante et répétée — un sujet encore en cours d'étude, pas encore tranché." },
+    explain:"De la cellulose de bois rendue soluble : elle épaissit, elle lie, elle empêche les cristaux de glace de se former dans ta crème glacée. Non digérée, elle traverse l'intestin sans être absorbée. Des travaux récents s'interrogent sur l'effet des émulsifiants de ce type sur la flore intestinale, à suivre sans alarmisme." },
   { id:'propylene_glycol', label:'Propylène glycol (E1520)', status:'caution', aliases:['propylene glycol','propylène glycol','e1520'],
     ctx:['cosmetique','alimentaire','menager'], statusAlimentaire:"good", expliCosmetique:"Sur la peau, c'est un humectant et solvant très répandu, qui aide les actifs à pénétrer et garde la formule souple. Bien toléré par la plupart des peaux, mais c'est un allergène de contact connu : il peut piquer sur une peau abîmée ou eczémateuse.", expliAlimentaire:"Dans un aliment, le propylène glycol (E1520) sert de support pour les arômes et colorants, en quantité limitée. Il est autorisé et considéré comme sûr par les autorités aux doses réglementaires ; les picotements dont on parle concernent la peau sensible, pas l'assiette.", expliMenager:"Dans un produit ménager, le propylène glycol sert de solvant ou d'antigel doux, par exemple dans des lingettes ou des produits pour vitres. Peu toxique en usage normal ; comme toujours avec les sprays, évite de le respirer de près et aère la pièce.",
     explain:"En cosmétique : humectant et solvant très répandu, qui aide les actifs à pénétrer. Bien toléré par la plupart des peaux, mais il fait partie des allergènes de contact connus et peut piquer sur une peau abîmée ou eczémateuse. En alimentaire : autorisé et considéré comme sûr par les autorités aux doses réglementaires." },
   { id:'coumarin', label:'Coumarine', status:'caution', aliases:['coumarin','coumarine','cassia'],
     ctx:['cosmetique','alimentaire'], expliCosmetique:"Sur la peau, la coumarine est un composant parfumant aux notes de foin et de vanille, qui fait partie des allergènes dont la mention est obligatoire en Europe. Elle peut provoquer des réactions cutanées chez les personnes sensibilisées.", expliAlimentaire:"Dans l'assiette, la coumarine est naturellement présente dans la cannelle Cassia (la plus courante et la moins chère). À forte dose répétée, elle peut fatiguer le foie : vigilance particulière pour les enfants et les grands amateurs de biscuits à la cannelle. La cannelle de Ceylan en contient beaucoup moins.",
-    explain:"En cosmétique : composant parfumant qui fait partie des 26 allergènes dont la mention est obligatoire sur l'étiquette en Europe. Peut provoquer des réactions cutanées chez les personnes sensibilisées. En alimentaire : naturellement présent dans la cannelle Cassia, toxique pour le foie à forte dose répétée — vigilance particulière recommandée pour les enfants." },
+    explain:"L'odeur de foin coupé et d'amande : naturellement présente dans la fève tonka et la cannelle, souvent reproduite en parfumerie. Allergène reconnu, sa mention est obligatoire en Europe au-delà d'un certain seuil. À repérer si ta peau réagit aux parfums." },
   { id:'erythrosine', label:'Érythrosine (E127)', status:'caution', aliases:['erythrosine','érythrosine','e127'],
     ctx:['alimentaire','cosmetique'], expliCosmetique:"Sur les lèvres ou les ongles, l'érythrosine est un colorant rouge de synthèse qui donne des teintes franches. Elle peut sensibiliser certaines peaux ; la question de l'iode et de la thyroïde concerne surtout les aliments qu'on avale en quantité.",
-    explain:"Colorant rouge utilisé notamment dans les bigarreaux confits. Contient de l'iode et peut perturber le fonctionnement de la thyroïde en cas de consommation importante ; interdit comme additif alimentaire aux États-Unis, encore autorisé mais peu utilisé dans l'Union Européenne." },
+    explain:"Le rouge franc des bigarreaux confits, ceux qui trônent sur les gâteaux. Particularité : il contient de l'iode, et peut perturber le fonctionnement de la thyroïde en cas de consommation importante. Interdit comme additif alimentaire aux États-Unis, encore autorisé mais devenu rare dans l'Union européenne." },
   { id:'mcpd_esters', label:'Esters de 3-MCPD', status:'caution', aliases:['3-mcpd','3-monochloropropane'],
     ctx:['alimentaire'],
-    explain:"Contaminants qui peuvent se former lors du raffinage à haute température de certaines huiles végétales, ou dans la sauce soja et les protéines végétales hydrolysées. Affectent les reins et la fertilité chez l'animal à forte dose ; l'Union Européenne a fixé des seuils maximaux stricts, en particulier pour les préparations infantiles." },
+    explain:"Personne ne les ajoute : ils se forment tout seuls quand on raffine certaines huiles végétales à très haute température, et on les retrouve aussi dans la sauce soja et les protéines végétales hydrolysées. Chez l'animal, à forte dose, ils affectent les reins et la fertilité. L'Union européenne a fixé des seuils stricts, particulièrement sévères pour les préparations infantiles." },
 
   // --- Interactions aliment-médicament connues (information générale, pas personnalisée : l'appli ne connaît pas tes médicaments) ---
   { id:'citrus_fungicides', label:'Fongicides sur agrumes (E230-E232)', status:'bad', aliases:['e230','e231','e232','biphenyl','orthophenylphenol','diphenyl'],
     ctx:['alimentaire'],
-    explain:"Traitements appliqués sur la peau des agrumes (oranges, citrons) pour éviter les moisissures pendant le transport. Le biphényle (E230) et l'orthophénylphénol (E231/E232) sont suspectés cancérigènes et sont interdits dans l'agriculture biologique. Se concentrent surtout dans la peau — à éviter en cuisine (zeste) sur un fruit non bio." },
+    explain:"Ce qu'on pulvérise sur la peau des oranges et des citrons pour qu'ils ne moisissent pas pendant le voyage. Le biphényle (E230) et l'orthophénylphénol (E231, E232) sont suspectés cancérigènes, et interdits en agriculture biologique. Ils restent concentrés dans l'écorce : le jus ne pose pas de problème, le zeste si. Pour zester, prends un agrume non traité." },
   { id:'aluminium_food_color', label:'Aluminium, argent et or (E173, E174, E175)', status:'caution', origin:'synthetique', aliases:['e173','e174','e175','aluminium (colorant)'],
     ctx:['alimentaire'],
-    explain:"Utilisé pour la décoration métallisée de certaines confiseries et pâtisseries. Une exposition alimentaire répétée à l'aluminium est surveillée par les autorités sanitaires, qui recommandent de limiter les sources cumulées (alimentation, cosmétiques, déodorants) plutôt qu'une seule source isolée." },
+    explain:"De la vraie feuille d'or, d'argent ou d'aluminium sur les dragées et les pâtisseries de fête. Décoratif, consommé en quantités minuscules et occasionnelles. L'aluminium (E173) est le plus surveillé des trois, et son usage est strictement encadré." },
 
   // --- Produits anti-insectes / répulsifs : à connaître ---
   { id:'deet', label:'DEET (répulsif anti-moustique)', status:'caution', aliases:['deet','n,n-diethyl-meta-toluamide'],
@@ -1587,7 +1640,7 @@ const INGREDIENTS_DB = [
   // ===================== SKINCARE : actifs utiles =====================
   { id:'panthenol', label:'Panthénol (provitamine B5)', status:'good', aliases:['panthenol','panthénol','dexpanthenol'],
     ctx:['cosmetique','alimentaire'], expliAlimentaire:"Dans un complément ou un aliment enrichi, le panthénol est une forme de vitamine B5, utile au métabolisme et à la peau de l'intérieur. Bien toléré aux doses habituelles ; les effets hydratants dont on parle d'habitude concernent la crème qu'on étale, pas la gélule qu'on avale.",
-    explain:"Hydrate, apaise et aide la peau à se réparer. Très bien toléré, y compris par les peaux sensibles et les bébés. Sur les cheveux, il gaine la fibre et apporte de la brillance." },
+    explain:"Le pansement de la trousse de soin : il hydrate, calme ce qui gratte et aide la peau à se réparer. Tellement bien toléré qu'on le retrouve dans les crèmes pour fesses de bébé. Sur les cheveux, il gaine la fibre et rend la lumière." },
   { id:'allantoin', label:'Allantoïne', status:'good', aliases:['allantoin','allantoïne'],
     ctx:['cosmetique'],
     explain:"L'allantoïne, c'est le petit pansement discret des crèmes : elle apaise les rougeurs, adoucit et aide la peau à se régénérer, par exemple après un coup de soleil léger ou un rasage qui pique. On la trouve à l'origine dans la consoude, une plante, mais celle des cosmétiques est fabriquée en laboratoire. Très bien tolérée, y compris par les peaux sensibles et dans les soins bébé — c'est pour ça qu'elle se cache dans plein de crèmes « apaisantes » sans jamais faire la star sur l'étiquette." },
@@ -1599,10 +1652,10 @@ const INGREDIENTS_DB = [
     explain:"Le squalane, c'est un cousin stable du sébum que ta peau fabrique déjà : une huile très légère qui nourrit sans effet gras, un peu comme remettre une fine couche de protection après le nettoyage. Il convient à beaucoup de peaux, même mixtes, et se glisse bien le soir quand le chauffage assèche tout. Petit piège de lecture : le squalène (avec un è) est la version fragile, le squalane (avec un a) est celle, stable, des cosmétiques." },
   { id:'tocopherol', label:'Vitamine E (tocophérol)', status:'good', aliases:['tocopherol','tocophérol','tocopheryl acetate'],
     ctx:['cosmetique'],
-    explain:"Antioxydant qui protège la peau et la formule elle-même contre l'oxydation. Bien tolérée ; de rares allergies de contact existent." },
+    explain:"La vitamine E protège deux choses à la fois : ta peau, et la formule elle-même, dont elle empêche les huiles de rancir dans le pot. Un garde du corps qui travaille des deux côtés du flacon. Bien tolérée ; de rares allergies de contact existent." },
   { id:'urea', label:'Urée', status:'good', aliases:['urea','urée','e927b'],
     ctx:['cosmetique','alimentaire'], statusAlimentaire:"caution", labelAlimentaire:"Urée (E927b)", expliAlimentaire:"Dans un aliment, l'urée (E927b) se croise surtout dans certains chewing-gums sans sucre, où elle aide la texture. Aux doses utilisées, aucun risque particulier n'a été identifié, mais ce n'est pas un ingrédient nutritionnellement intéressant. Rien à voir avec la crème pour talons secs : même molécule, autre usage.", exclude:['diazolidinyl urea','imidazolidinyl urea'],
-    explain:"Molécule naturellement présente dans la peau. À faible dose (jusqu'à 10 %), elle hydrate intensément ; à plus forte dose, elle exfolie les zones très sèches (talons, coudes). Peut picoter sur peau abîmée." },
+    explain:"Ta peau en fabrique déjà : c'est l'un de ses propres ingrédients hydratants. La dose change tout — jusqu'à 10 %, elle retient l'eau et assouplit ; au-delà, elle décolle les peaux mortes et s'attaque aux talons et aux coudes rugueux. Peut picoter sur une peau abîmée." },
   { id:'bakuchiol', label:'Bakuchiol', status:'good', aliases:['bakuchiol'],
     ctx:['cosmetique'],
     explain:"Actif végétal présenté comme une alternative douce au rétinol, moins irritant. Les premières études sont encourageantes, mais encore peu nombreuses." },
@@ -1611,7 +1664,7 @@ const INGREDIENTS_DB = [
     explain:"De petits bouts de protéines, comme des messages courts envoyés à la peau : certains peptides sont étudiés pour soutenir la fermeté, un peu comme un rappel poli plutôt qu'un ordre. Bien tolérés en général. Le hic : l'étiquette ne dit ni lequel fait vraiment le travail, ni à quelle dose — « peptide » sur le pot ne garantit donc pas l'effet promis sur l'affiche." },
   { id:'shea', label:'Beurre de karité', status:'good', aliases:['butyrospermum parkii','shea butter','beurre de karité'],
     ctx:['cosmetique','alimentaire'], statusAlimentaire:"caution", expliAlimentaire:"Dans un aliment, le beurre de karité est une graisse végétale utilisée par exemple dans certains chocolats, comme alternative au beurre de cacao. Riche en graisses saturées, comme un beurre : à consommer avec la même modération, sans en faire un drame.",
-    explain:"Très nourrissant, parfait pour les peaux sèches et les cheveux secs ou crépus. Sur une peau grasse ou à tendance acnéique, il peut être trop riche." },
+    explain:"Le beurre qui fond à la température du corps : il reste en surface et empêche l'eau de s'échapper, comme une couverture posée sur la peau. Parfait sur les peaux sèches et les cheveux secs ou crépus. Sur une peau grasse ou à tendance acnéique, il est souvent trop riche." },
   { id:'aloe', label:'Aloe vera', status:'good', aliases:['aloe barbadensis','aloe vera'],
     ctx:['cosmetique','alimentaire'], statusAlimentaire:"caution", expliAlimentaire:"Dans une boisson ou un complément, l'aloe vera se boit, et là, prudence : le gel interne est généralement bien toléré, mais le latex jaune de la feuille (aloïne) est un laxatif puissant, irritant pour l'intestin, et déconseillé pendant la grossesse. Sur la peau, ce débat n'existe pas.",
     explain:"Le gel de la plante qu'on met sur un coup de soleil : il hydrate légèrement et apaise les peaux échauffées, comme un verre d'eau fraîche après une journée à la plage. Bien toléré dans la grande majorité des cas. Petit piège marketing : un produit qui affiche « aloe vera » en énorme sur le devant peut n'en contenir qu'une goutte — regarde sa place dans la liste INCI, plus elle est loin, moins il y en a." },
@@ -1620,30 +1673,30 @@ const INGREDIENTS_DB = [
     explain:"Le thé vert de ta tasse, version cosmétique : riche en antioxydants (les fameuses catéchines), il apaise la peau et aide à réguler l'excès de sébum, pratique pour les peaux mixtes qui brillent sur la zone T dès midi. Bien toléré en général. Comme pour l'aloe vera, sa place dans la liste INCI dit s'il y en a vraiment ou juste de quoi l'écrire en gros sur le tube." },
   { id:'mandelic', label:'Acide mandélique', status:'good', aliases:['mandelic acid','acide mandélique'],
     ctx:['cosmetique'],
-    explain:"Exfoliant de la famille des AHA, mais plus doux car il pénètre plus lentement. Souvent mieux supporté par les peaux sensibles. Protection solaire recommandée." },
+    explain:"L'exfoliant des peaux qui ne supportent pas les exfoliants. Sa molécule est plus grosse que celle des autres AHA, donc elle descend plus lentement : moins de picotements, moins de rougeurs, pour un résultat qui demande juste un peu plus de patience. Protection solaire recommandée, comme avec tous les acides." },
   { id:'pha', label:'PHA (gluconolactone, acide lactobionique)', status:'good', aliases:['gluconolactone','lactobionic acid'],
     ctx:['cosmetique','alimentaire'], labelAlimentaire:"Gluconolactone (E575)", aliasesAlimentaire:['e575','gluconolactone'], expliAlimentaire:"Dans un aliment, la gluconolactone (E575) est un acidulant doux, par exemple dans certains fromages ou produits de boulangerie. Bien tolérée aux doses alimentaires ; l'effet exfoliant doux dont on parle concerne la peau, pas l'assiette.",
-    explain:"Exfoliants très doux qui hydratent en même temps. Une bonne porte d'entrée pour les peaux sensibles qui ne supportent pas les AHA classiques." },
+    explain:"La version la plus douce de la famille des acides : ils exfolient à peine, mais retiennent l'eau en même temps. La bonne porte d'entrée quand les AHA classiques font rougir la peau à chaque tentative." },
   { id:'tranexamic', label:'Acide tranexamique', status:'good', aliases:['tranexamic acid','acide tranexamique'],
     ctx:['cosmetique'],
-    explain:"Aide à atténuer les taches pigmentaires et les marques laissées par les boutons. Généralement bien toléré en application." },
+    explain:"Son métier d'origine est tout autre : c'est un médicament contre les saignements, dont on a découvert par hasard qu'il atténuait les taches. En cosmétique, il s'attaque aux taches pigmentaires et aux marques laissées par les boutons, et il est généralement bien toléré." },
   { id:'arbutin', label:'Arbutine', status:'good', aliases:['arbutin','arbutine'],
     ctx:['cosmetique'],
-    explain:"Aide à unifier le teint et atténuer les taches. Sa concentration est plafonnée dans l'Union Européenne par précaution ; aux doses autorisées, elle est bien tolérée." },
+    explain:"De l'éclaircissant en version prudente : extraite de la busserole, elle libère lentement une molécule active sur les taches. Sa concentration est plafonnée dans l'Union européenne par précaution. Aux doses autorisées, elle est bien tolérée." },
   { id:'zinc_oxide', label:'Oxyde de zinc', status:'good', aliases:['zinc oxide','ci 77947'],
     ctx:['cosmetique'],
     explain:"Filtre solaire minéral : il forme un petit bouclier à la surface de la peau qui réfléchit et absorbe les UV, un peu comme un t-shirt très fin. Généralement très bien toléré, y compris par les peaux sensibles et les enfants, et il ne passe pas dans le sang comme certains filtres chimiques. Son défaut est surtout cosmétique : il peut laisser un voile blanc, surtout sur les peaux foncées. En spray ou en poudre, évite de l'inhaler." },
   { id:'fatty_alcohols', label:'Alcools gras (cétylique, cétéarylique…)', status:'good', aliases:['cetyl alcohol','cetearyl alcohol','stearyl alcohol','behenyl alcohol','myristyl alcohol'],
     ctx:['cosmetique'],
-    explain:"Malgré le mot « alcool », ils n'assèchent pas : ce sont des cires douces qui adoucissent la peau et épaississent les crèmes. Rien à voir avec l'alcool qui dessèche." },
+    explain:"Le mot « alcool » sur l'étiquette fait peur pour rien : ce sont des cires douces, pas le genre d'alcool qui dessèche. Elles adoucissent la peau et donnent aux crèmes leur onctuosité. Rien à voir avec l'alcool dénaturé, qui lui, évapore et assèche." },
   { id:'gentle_surfactants', label:'Tensioactifs doux', status:'good', aliases:['coco-glucoside','decyl glucoside','lauryl glucoside','sodium cocoyl isethionate','sodium lauroyl sarcosinate','cocamidopropyl betaine'],
     ctx:['cosmetique','menager'], expliMenager:"Dans un produit ménager, ces agents lavants doux nettoient vaisselle ou surfaces en étant en général moins agressifs pour les mains et plus facilement biodégradables que les sulfates. Doux ne veut pas dire comestible : rince la vaisselle comme d'habitude.",
-    explain:"Agents lavants plus doux que les sulfates. Ils nettoient sans trop décaper, bien adaptés aux peaux sèches et aux cuirs chevelus sensibles." },
+    explain:"Les lavants qui nettoient sans tout emporter : ils décollent le gras et la saleté en laissant en place le film protecteur de la peau. Moins de mousse que les sulfates, et une peau qui ne tire pas après la douche. Adaptés aux peaux sèches et aux cuirs chevelus sensibles." },
 
   // ===================== SKINCARE : à surveiller =====================
   { id:'alcohol_denat', label:'Alcool dénaturé', status:'caution', aliases:['alcohol denat','alcool dénaturé','sd alcohol','denatured alcohol'],
     ctx:['cosmetique','menager'], expliMenager:"Dans un spray ménager ou un désinfectant de surfaces, l'alcool dénaturé nettoie et désinfecte en s'évaporant vite. Inflammable et irritant pour les yeux : aère, ne vaporise pas près d'une flamme, et ne le bois évidemment jamais, il est dénaturé exprès pour ça.",
-    explain:"Donne une sensation de fraîcheur et fait pénétrer la formule, mais peut dessécher et irriter, surtout s'il figure parmi les premiers ingrédients. À limiter pour les peaux sèches ou sensibles." },
+    explain:"Le coup de frais qui s'évapore en trois secondes, et qui emmène un peu de l'eau de ta peau avec lui. Il aide aussi la formule à pénétrer, ce qui explique son succès. Sa place dans la liste dit tout : en fin de liste, il n'y en a presque rien ; dans les trois premiers, il mène la formule. À limiter sur peau sèche ou sensible." },
   { id:'fragrance_allergens', label:'Allergènes parfumants', status:'caution', aliases:['limonene','linalool','citral','citronellol','geraniol','eugenol','isoeugenol','benzyl salicylate','benzyl benzoate','benzyl cinnamate','cinnamal','hexyl cinnamal','amyl cinnamal','hydroxycitronellal','farnesol','alpha-isomethyl ionone','terpineol','terpinéol','amyl salicylate','acetylcedrene'],
     ctx:['cosmetique','menager','alimentaire'], statusAlimentaire:"good", expliMenager:"Dans une lessive ou un produit ménager parfumé, ce sont les mêmes composants de parfum qui peuvent sensibiliser la peau, d'autant qu'ils restent sur le linge toute la journée. Si la peau gratte sans raison claire, une lessive sans parfum est un test simple à faire.", expliAlimentaire:"Dans un aliment, le limonène, le linalol et leurs cousins sont des arômes naturels, par exemple ceux du citron ou de la lavande. Avalés aux doses culinaires, ils sont généralement bien tolérés ; les allergies dont on parle concernent surtout la peau qui les reçoit en crème ou en parfum.",
     explain:"Composants de parfum dont la mention est obligatoire en Europe, car ils peuvent provoquer des allergies de contact. Certains, comme le limonène et le linalol, deviennent plus allergisants en s'oxydant à l'air. À éviter si ta peau est sensible ou réactive." },
@@ -1652,13 +1705,13 @@ const INGREDIENTS_DB = [
     explain:"Naturelles ne veut pas dire douces : elles sont concentrées et peuvent irriter ou sensibiliser la peau. Certaines sont déconseillées pendant la grossesse ou chez les jeunes enfants, et les agrumes comme la bergamote peuvent rendre la peau sensible au soleil." },
   { id:'mineral_oil', label:'Huiles minérales (paraffine, vaseline)', status:'caution', aliases:['paraffinum liquidum','mineral oil','petrolatum','cera microcristallina','paraffin'],
     ctx:['cosmetique','alimentaire','menager'], expliAlimentaire:"Dans un aliment, la paraffine (E905) sert d'enrobage brillant, par exemple sur certains bonbons ou fruits. Aux doses autorisées, elle est considérée comme sûre, mais des traces d'huiles minérales (MOSH) venues des emballages en carton recyclé sont surveillées par les autorités, surtout pour les aliments secs et les laits infantiles.", expliMenager:"Dans un produit ménager, les huiles minérales font briller bois et métaux et protègent de l'humidité. Peu biodégradables, elles rendent les surfaces glissantes ; ne les utilise pas sur des surfaces en contact avec les aliments sans rinçage soigneux.",
-    explain:"Dérivés du pétrole, très purifiés en cosmétique. Ils protègent bien la peau de la déshydratation et sont rarement allergisants, mais n'apportent aucun actif et peuvent gêner les peaux à tendance acnéique. Leur origine non renouvelable pose aussi question." },
+    explain:"Du pétrole, oui, mais raffiné jusqu'à devenir inerte — c'est ce qu'on met sur les lèvres gercées depuis un siècle. Il forme un film qui empêche l'eau de s'échapper et provoque très rarement des allergies. En revanche il n'apporte rien à la peau : il protège, il ne nourrit pas. Et il peut gêner les peaux à tendance acnéique." },
   { id:'isopropyl_esters', label:'Myristate / palmitate d\'isopropyle', status:'caution', aliases:['isopropyl myristate','isopropyl palmitate'],
     ctx:['cosmetique'],
-    explain:"Rendent les textures agréables et non grasses, mais sont connus pour pouvoir boucher les pores. À surveiller si tu as la peau à tendance acnéique." },
+    explain:"Ce sont eux qui donnent à une crème ce fini sec et soyeux qui ne colle pas aux doigts. Le prix de cette sensation : ils font partie des ingrédients les plus connus pour boucher les pores. À surveiller de près si ta peau marque facilement." },
   { id:'coconut_oil', label:'Huile de coco', status:'caution', aliases:['cocos nucifera oil','coconut oil','huile de coco'],
     ctx:['cosmetique','alimentaire'], expliAlimentaire:"Dans l'assiette, l'huile de coco est une graisse très riche en acides gras saturés, proche du beurre sur ce point, malgré son image « santé ». Elle parfume joliment un curry, mais au quotidien, les huiles d'olive ou de colza restent de meilleurs choix pour le cœur.",
-    explain:"Excellente pour les cheveux et les peaux sèches du corps. Sur le visage, elle peut boucher les pores chez les peaux grasses ou à tendance acnéique." },
+    explain:"Excellente sur les cheveux et sur la peau sèche du corps, catastrophique sur beaucoup de visages : sa molécule est de celles qui bouchent le plus facilement les pores. Même huile, deux résultats opposés selon l'endroit où tu la poses." },
   { id:'avobenzone', label:'Avobenzone', status:'caution', aliases:['butyl methoxydibenzoylmethane','avobenzone'],
     ctx:['cosmetique'],
     explain:"Le spécialiste anti-UVA de beaucoup de crèmes solaires, mais un spécialiste fragile : exposé au soleil, il se dégrade vite s'il est seul, un peu comme un parasol qui se replie tout seul. Les bonnes formules le stabilisent avec d'autres filtres, ce qui règle le problème. Il peut aussi laisser des taches jaunes sur les vêtements. Ce n'est pas un ingrédient dangereux en soi : tout dépend de la formule qui l'entoure, ce que la liste d'ingrédients ne montre pas entièrement." },
@@ -1667,7 +1720,7 @@ const INGREDIENTS_DB = [
     explain:"Filtre anti-UVB chimique, efficace mais de plus en plus délaissé : des études suggèrent un possible effet perturbateur endocrinien (interférence avec les hormones), et il est toxique pour les coraux. Il reste autorisé en Europe à concentration limitée. Si tu te baignes en mer, un filtre minéral ou de nouvelle génération est un choix plus tranquille, pour toi comme pour les poissons." },
   { id:'kojic', label:'Acide kojique', status:'caution', aliases:['kojic acid','acide kojique'],
     ctx:['cosmetique'],
-    explain:"Éclaircissant utilisé contre les taches. Sa concentration est limitée dans l'Union Européenne, et il peut irriter ou sensibiliser certaines peaux." },
+    explain:"Un éclaircissant né dans les cuves de fermentation du riz au Japon — ce sont les mains très claires des producteurs de saké qui ont mis les chercheurs sur la piste. Efficace sur les taches, mais sa concentration est limitée dans l'Union européenne, et il peut irriter ou sensibiliser certaines peaux." },
   { id:'mbc', label:'4-MBC', status:'bad', aliases:['4-methylbenzylidene camphor','4-mbc'],
     ctx:['cosmetique'],
     explain:"Ancien filtre solaire chimique, reconnu perturbateur endocrinien (il peut interférer avec les hormones), interdit dans les cosmétiques en Europe depuis 2025. S'il apparaît sur un produit acheté récemment en Europe, c'est anormal : mieux vaut ne pas l'utiliser." },
@@ -1675,19 +1728,19 @@ const INGREDIENTS_DB = [
   // ===================== CHEVEUX =====================
   { id:'hair_proteins', label:'Protéines (kératine, soie, blé…)', status:'good', aliases:['hydrolyzed keratin','hydrolyzed wheat protein','hydrolyzed silk','hydrolyzed collagen','hydrolyzed rice protein','hydrolyzed oat protein','keratin'],
     ctx:['cosmetique','alimentaire'], labelAlimentaire:"Protéines hydrolysées (collagène…)", expliAlimentaire:"Dans un complément ou un aliment, les protéines hydrolysées, souvent du collagène de bœuf ou de poisson, sont avalées pour la peau ou les articulations. Généralement bien tolérées, mais d'origine animale : à savoir si tu évites ce type d'ingrédient. Les preuves d'efficacité restent modestes.",
-    explain:"Comblent temporairement les zones abîmées du cheveu et le renforcent. Idéales pour les cheveux très poreux ou fragilisés. En excès, surtout sur cheveux peu poreux, elles peuvent les rendre rêches et cassants." },
+    explain:"Elles viennent se glisser dans les trous du cheveu abîmé, comme un enduit sur un mur fissuré : effet lissant immédiat, mais temporaire. Idéales sur les cheveux très poreux ou décolorés. En excès, et surtout sur un cheveu peu poreux qui n'en avait pas besoin, elles rigidifient la fibre et la rendent rêche et cassante." },
   { id:'conditioning_agents', label:'Agents démêlants (behentrimonium…)', status:'good', aliases:['behentrimonium chloride','behentrimonium methosulfate','cetrimonium chloride','stearamidopropyl dimethylamine'],
     ctx:['cosmetique','menager'], expliMenager:"Dans un adoucissant, des agents de la même famille enrobent les fibres pour rendre le linge doux et limiter l'électricité statique. Ils restent sur les tissus : en cas de peau sensible ou d'eczéma, un rinçage supplémentaire ou un adoucissant sans parfum peut aider.",
-    explain:"Ce sont eux qui rendent l'après-shampoing démêlant : ils lissent la surface du cheveu et réduisent l'électricité statique. Faits pour être rincés ; bien tolérés dans ce cas." },
+    explain:"Ce sont eux qui font qu'un peigne passe au lieu de s'arrêter net : ils lissent les écailles du cheveu et chassent l'électricité statique. Conçus pour être rincés, et bien tolérés dans cet usage." },
   { id:'argan', label:'Huile d\'argan', status:'good', aliases:['argania spinosa','argan oil','huile d\'argan'],
     ctx:['cosmetique','alimentaire'], expliAlimentaire:"Dans l'assiette, l'huile d'argan culinaire, torréfiée, parfume salades et couscous avec un goût de noisette. Riche en bons acides gras, elle se consomme crue, en filet, comme une huile d'olive de luxe.",
     explain:"L'huile d'argan, l'« or liquide » du Maroc : riche en vitamine E et en acides gras, elle nourrit les cheveux secs et les longueurs abîmées, et rend les pointes plus douces sans les graisser autant qu'une huile de coco. Deux-trois gouttes chauffées entre les mains suffisent — la moitié du flacon, c'est un effet « frites » garanti. Sur la peau, elle convient surtout aux peaux sèches ; les peaux grasses la trouveront souvent trop riche sur le visage." },
   { id:'caffeine_hair', label:'Caféine', status:'good', aliases:['caffeine','caféine'],
     ctx:['cosmetique','alimentaire'], statusAlimentaire:"caution", expliAlimentaire:"Dans une boisson ou un aliment, la caféine est un stimulant : elle réveille, mais en excès elle peut troubler le sommeil, accélérer le cœur et rendre nerveux. Vigilance particulière pour les enfants, les adolescents et pendant la grossesse, où la dose quotidienne recommandée est plus basse. Rien à voir avec le shampoing, qui ne réveille personne.",
-    explain:"Ajoutée dans de nombreux soins antichute pour stimuler le cuir chevelu. Généralement bien tolérée en application, mais les preuves de son efficacité contre la chute restent limitées." },
+    explain:"La caféine des soins antichute ne se boit pas, elle se masse. Elle stimule la circulation du cuir chevelu et est bien tolérée. Côté résultats en revanche, les preuves d'une action réelle sur la chute restent limitées : espère un cuir chevelu réveillé, pas une repousse." },
   { id:'biotin', label:'Biotine', status:'good', aliases:['biotin','biotine'],
     ctx:['cosmetique','alimentaire'], expliAlimentaire:"Dans un complément, la biotine est la vitamine B8, utile aux cheveux, à la peau et au métabolisme. Bien tolérée, mais à forte dose elle peut fausser certains résultats d'analyses de sang : pense à signaler tes compléments avant une prise de sang.",
-    explain:"Très mise en avant dans les shampoings « fortifiants ». Généralement bien tolérée, mais appliquée sur les cheveux, son efficacité n'est pas démontrée : c'est surtout un argument marketing." },
+    explain:"La star des shampoings « fortifiants ». Une carence en biotine peut bel et bien fragiliser les cheveux — sauf qu'elle se corrige par l'alimentation, pas par le shampoing. Appliquée sur la fibre, son efficacité n'est pas démontrée : c'est un argument d'étiquette." },
   { id:'piroctone', label:'Piroctone olamine', status:'good', aliases:['piroctone olamine'],
     ctx:['cosmetique'],
     explain:"Agent antipelliculaire qui freine le champignon responsable des pellicules. Efficace et bien toléré aux concentrations autorisées." },
@@ -1724,7 +1777,7 @@ const INGREDIENTS_DB = [
     explain:"Même famille que le E471 : des émulsifiants qui aident l'eau et la graisse à cohabiter, dans les pâtisseries ou les margarines par exemple. Aux doses alimentaires, aucun risque particulier n'a été identifié par les autorités européennes ; la vraie question est l'origine, végétale ou animale (parfois porcine), que l'étiquette ne précise pas." },
   { id:'e481_482', label:'Stéaroyl-2-lactylates (E481, E482)', status:'caution', origin:'animal', aliases:['e481','e482','stéaroyl','stearoyl lactylate'],
     ctx:['alimentaire'],
-    explain:"Améliorants de panification. L'acide stéarique utilisé peut être d'origine végétale ou animale, sans mention sur l'étiquette." },
+    explain:"Des améliorants de panification : ils rendent la mie du pain industriel plus souple et plus régulière. Aux doses alimentaires, rien de préoccupant. Le point à connaître est ailleurs : l'acide stéarique qui sert à les fabriquer peut être d'origine végétale ou animale, et l'étiquette ne le dit pas." },
   { id:'e920_cysteine', label:'L-cystéine (E920)', status:'caution', origin:'animal', aliases:['e920','l-cysteine','l-cystéine','cysteine'],
     ctx:['alimentaire','cosmetique'], statusCosmetique:"good", expliCosmetique:"Sur les cheveux, la cystéine est un acide aminé naturellement présent dans la kératine, ajouté aux soins pour aider à renforcer la fibre. Bien tolérée en application ; la question de l'origine (plumes, fermentation) concerne surtout l'additif alimentaire.",
     explain:"Agent de traitement de la farine (viennoiseries, pains industriels). Historiquement extraite de plumes, de poils ou de cheveux ; aujourd'hui souvent produite par fermentation, mais l'origine n'est pas indiquée." },
@@ -1776,7 +1829,7 @@ const INGREDIENTS_DB = [
     explain:"Conservateur qui libère du formaldéhyde, classé cancérogène. Son usage est très restreint en Europe." },
   { id:'e280_propionates', label:'Propionates (E280 à E283)', status:'caution', origin:'synthetique', aliases:['e280','e281','e282','e283','acide propionique','propionate'],
     ctx:['alimentaire'],
-    explain:"Conservateurs des pains industriels, contre les moisissures. Bien tolérés, mais quelques travaux évoquent un effet irritant digestif à forte dose." },
+    explain:"Ce qui empêche le pain de mie de moisir au bout de trois jours dans son sachet. Bien tolérés. Quelques travaux évoquent un effet irritant pour la digestion à forte dose, ce qui concerne surtout les gros consommateurs quotidiens de pain industriel." },
 
   // ---- Antioxydants ----
   { id:'e300_ascorbique', label:'Acide ascorbique (E300 à E304)', status:'good', origin:'synthetique', aliases:['e300','e301','e302','e304','acide ascorbique'],
@@ -1795,13 +1848,13 @@ const INGREDIENTS_DB = [
     explain:"Ces gommes végétales sont les « liants » de la cuisine industrielle : la gomme de guar (E412) épaissit une sauce, la gomme xanthane (E415) donne du moelleux à un yaourt ou à un pain sans gluten, un peu comme la maïzena à la maison. D'origine végétale et généralement bien tolérées aux doses alimentaires. Le seul revers connu : en grande quantité, ces fibres fermentent dans le ventre et peuvent donner des ballonnements — pas un danger, juste un inconfort à connaître si tu en manges beaucoup." },
   { id:'e420_polyols', label:'Polyols (E420, E421, E965, E966, E967)', status:'caution', origin:'synthetique', aliases:['e420','e421','e965','e966','e967','sorbitol','mannitol','maltitol','lactitol','xylitol'],
     ctx:['alimentaire','cosmetique'], statusCosmetique:"good", expliCosmetique:"Dans un dentifrice ou une crème, le sorbitol et le xylitol gardent le produit moelleux et donnent un goût sucré sans nourrir les caries — le xylitol aide même contre elles. On recrache le dentifrice : l'effet laxatif concerne les bonbons sans sucre avalés en quantité. Attention, le xylitol reste toxique pour les chiens.",
-    explain:"Édulcorants de masse peu caloriques. Au-delà d'une certaine quantité, ils provoquent ballonnements et effet laxatif : les étiquettes doivent le mentionner. Attention, le xylitol est toxique pour les chiens." },
+    explain:"Du sucre d'alcool, qui sucre sans faire grimper la glycémie comme le sucre classique. Leur inconvénient est purement mécanique : mal absorbés, ils attirent l'eau dans l'intestin, d'où ballonnements et effet laxatif au-delà d'une certaine quantité — l'étiquette doit d'ailleurs le mentionner. Et une mise en garde qui n'a rien à voir avec nous : le xylitol est toxique pour les chiens." },
   { id:'e460_cellulose', label:'Celluloses (E460 à E468)', status:'good', origin:'vegetal', aliases:['e460','e461','e463','e464','e465','e468','cellulose','microcrystalline cellulose','cellulose microcristalline'],
     ctx:['alimentaire','cosmetique'], expliCosmetique:"Sur la peau, la cellulose et ses dérivés servent de poudre matifiante ou d'épaississant, par exemple dans des poudres libres ou des crèmes. Inertes et bien tolérés en application.",
     explain:"Fibres végétales modifiées servant d'épaississants. Aux doses alimentaires, aucun risque particulier n'a été identifié." },
   { id:'e476_pgpr', label:'PGPR (E476)', status:'caution', origin:'vegetal', aliases:['e476','pgpr','polyricinoléate'],
     ctx:['alimentaire'],
-    explain:"Émulsifiant des chocolats industriels, qui permet de réduire le beurre de cacao. Aucun risque sanitaire particulier identifié aux doses autorisées, mais c'est souvent le signe d'un chocolat de qualité plus basse." },
+    explain:"L'astuce qui permet de mettre moins de beurre de cacao dans un chocolat tout en gardant une texture fluide à la fabrication. Aucun risque sanitaire particulier n'a été identifié aux doses autorisées. Ce n'est pas un problème de santé, c'est un indice : sa présence signale presque toujours un chocolat d'entrée de gamme." },
   { id:'e500_bicarbonates', label:'Bicarbonates (E500 à E504)', status:'good', origin:'synthetique', aliases:['e500','e501','e503','e504','bicarbonate'],
     ctx:['alimentaire','cosmetique','menager'], statusCosmetique:"caution", expliCosmetique:"Sur la peau ou les dents, le bicarbonate sert d'abrasif doux ou de déodorant naturel, mais son pH alcalin peut irriter et dessécher à force d'usage, et fragiliser l'émail s'il est frotté fort tous les jours. Occasionnel et doux, oui ; en gommage quotidien, non.", expliMenager:"À la maison, le bicarbonate nettoie, désodorise le frigo et débouche en douceur avec du vinaigre. Peu toxique et bon marché ; il peut ternir l'aluminium et rayer les surfaces fragiles si on frotte fort.",
     explain:"Le bicarbonate de soude et ses cousins : dans un cake, ils réagissent avec l'acidité (yaourt, citron) et fabriquent des bulles qui font lever la pâte, comme une mini-limonade dans le four. Généralement bien tolérés aux doses alimentaires ; en excès, le goût devient savonneux, ton gâteau te le fera savoir." },
@@ -1815,10 +1868,10 @@ const INGREDIENTS_DB = [
     explain:"La stévia (E960) vient d'une plante sud-américaine dont les feuilles sucrent naturellement, sans calories : on en met une pointe là où il faudrait une cuillère de sucre. Bien tolérée aux doses alimentaires, elle ne fait pas monter la glycémie comme le sucre. Son seul vrai défaut, c'est le goût : un arrière-goût de réglisse que certains adorent et que d'autres repèrent à la première gorgée, même cachée dans un yaourt « sans sucres ajoutés ». Attention aussi : « à la stévia » ne veut pas dire sans sucre du tout, lis toujours la liste complète." },
   { id:'e968_erythritol', label:'Érythritol (E968)', status:'caution', origin:'synthetique', aliases:['e968','érythritol','erythritol'],
     ctx:['alimentaire'],
-    explain:"Édulcorant bien digéré, longtemps considéré comme idéal. Des travaux récents s'interrogent sur un lien possible avec des problèmes cardiovasculaires à forte consommation : le sujet n'est pas tranché." },
+    explain:"Longtemps l'élève modèle des édulcorants : bien digéré, sans l'effet laxatif de ses cousins polyols. Des travaux récents s'interrogent sur un lien possible avec des problèmes cardiovasculaires à forte consommation. Le sujet n'est pas tranché, et Klaro le signale sans le condamner." },
   { id:'e1105_lysozyme', label:'Lysozyme (E1105)', status:'caution', origin:'animal', aliases:['e1105','lysozyme'],
     ctx:['alimentaire'],
-    explain:"Conservateur extrait du BLANC D'ŒUF, utilisé notamment dans certains fromages et vins. À signaler aux personnes allergiques à l'œuf." },
+    explain:"Un conservateur naturel, extrait du BLANC D'ŒUF, utilisé notamment pour protéger certains fromages et vins. Rien de préoccupant en soi — sauf pour une personne allergique à l'œuf, qui ne s'attend pas à en trouver dans une meule de fromage ou une bouteille." },
 
   // ===================== SKINCARE : ajouts de novembre =====================
   { id:'adenosine', label:'Adénosine', status:'good', aliases:['adenosine','adénosine'],
@@ -3505,10 +3558,8 @@ function renderProfile(){
     profileSection.innerHTML = `
       <div class="history-head"><span class="history-title">Mon profil</span></div>
       <p class="pf-intro">Réponds à quelques questions sur ta peau, tes cheveux ou ton alimentation. Klaro lira ensuite chaque composition selon tes réponses. Un compte est créé à la fin pour les garder.</p>
-      <div class="pf-nav"><button class="pf-main" id="pfStart">Créer mon profil</button></div>
-      ${blocCompte()}`;
+      <div class="pf-nav"><button class="pf-main" id="pfStart">Créer mon profil</button></div>`;
     document.getElementById('pfStart').onclick = () => { pfDraft = { objectifs:[] }; pfStep = 0; renderProfile(); };
-    wireCompte();
     return;
   }
   const chips = [];
@@ -3534,9 +3585,7 @@ function renderProfile(){
     <div class="pf-locked">
       <b>L'analyse personnalisée est active</b>
       <p>Chaque fiche produit s'ouvre maintenant sur un encadré « Pour toi » : Klaro y croise ta composition avec ton profil, et te signale ce qui te concerne vraiment. Les pastilles vertes, oranges et rouges, elles, ne changent jamais : elles disent ce que contient le produit, pour tout le monde.</p>
-    </div>
-    ${blocCompte()}`;
-  wireCompte();
+    </div>`;
   document.getElementById('pfEdit').onclick = () => { pfDraft = Object.assign({}, pf); pfStep = 0; renderProfileStep(); };
   document.getElementById('pfDelete').onclick = () => {
     if(confirm('Supprimer définitivement ton profil ?')){
@@ -4090,25 +4139,48 @@ applySeason();
 
 
 // ---------- Avatar & prénom d'accueil (local uniquement) ----------
-const AVATARS = [
-  { id:'loupe', name:'Loupe Klaro', svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="13" fill="#EAF0EE" stroke="#17708C" stroke-width="4"/><line x1="31" y1="31" x2="41" y2="41" stroke="#17708C" stroke-width="5" stroke-linecap="round"/><circle cx="17" cy="19" r="2.2" fill="#1E3D47"/><circle cx="26" cy="19" r="2.2" fill="#1E3D47"/><path d="M16 26c2 2.4 8 2.4 10 0" stroke="#1E3D47" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' },
-  { id:'hibou', name:'Hibou', svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="26" rx="15" ry="17" fill="#21596B"/><circle cx="17.5" cy="21" r="6" fill="#FFFEFA"/><circle cx="30.5" cy="21" r="6" fill="#FFFEFA"/><circle cx="17.5" cy="21" r="2.6" fill="#1E3D47"/><circle cx="30.5" cy="21" r="2.6" fill="#1E3D47"/><path d="M21 28h6l-3 4z" fill="#E7D9BE"/><ellipse cx="24" cy="36" rx="7" ry="5" fill="#EAF0EE"/></svg>' },
-  { id:'chat', name:'Chat', svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 16l-2-8 9 5zM36 16l2-8-9 5z" fill="#C49A67"/><circle cx="24" cy="27" r="15" fill="#E7D9BE"/><circle cx="18" cy="25" r="2.2" fill="#3D3428"/><circle cx="30" cy="25" r="2.2" fill="#3D3428"/><path d="M21 31c1.5 1.6 4.5 1.6 6 0" stroke="#3D3428" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M8 28h7M33 28h7" stroke="#B98A45" stroke-width="2" stroke-linecap="round"/></svg>' },
-  { id:'renard', name:'Renard', svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 8l10 7H12zM38 8L28 15h8z" fill="#9A6540"/><path d="M9 16c0 14 7 22 15 26 8-4 15-12 15-26-5-3-10-4-15-4s-10 1-15 4z" fill="#C07B4A"/><path d="M16 30c2 6 5 9 8 11 3-2 6-5 8-11-3 2-5 2-8 2s-5 0-8-2z" fill="#FFFEFA"/><circle cx="17" cy="24" r="2.2" fill="#2E2118"/><circle cx="31" cy="24" r="2.2" fill="#2E2118"/><circle cx="24" cy="34" r="2.4" fill="#2E2118"/></svg>' },
-  { id:'fleur', name:'Fleur', svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#7CA982"><circle cx="24" cy="12" r="8"/><circle cx="36" cy="21" r="8"/><circle cx="31" cy="35" r="8"/><circle cx="17" cy="35" r="8"/><circle cx="12" cy="21" r="8"/></g><circle cx="24" cy="24" r="7" fill="#E7D9BE"/><circle cx="21.5" cy="23" r="1.6" fill="#3D3428"/><circle cx="26.5" cy="23" r="1.6" fill="#3D3428"/><path d="M20.5 27c2 2 5 2 7 0" stroke="#3D3428" stroke-width="2" fill="none" stroke-linecap="round"/></svg>' },
-  { id:'etoile', name:'Étoile', svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l5.5 12.5L43 19l-10 9 3 13.5L24 34l-12 7.5L15 28 5 19l13.5-1.5z" fill="#C99A3C"/><circle cx="20" cy="23" r="2" fill="#3D3428"/><circle cx="28" cy="23" r="2" fill="#3D3428"/><path d="M20 28c2.4 2.2 5.6 2.2 8 0" stroke="#3D3428" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>' }
+// Monogramme : l'initiale du prénom sur une pastille de couleur.
+// Les animaux de compagnie ne disaient rien de Klaro et vieillissaient mal.
+const MONOGRAMMES = [
+  { id:'bleu',    nom:'Bleu',     fond:'#2563EB' },
+  { id:'vert',    nom:'Vert',     fond:'#15803D' },
+  { id:'prune',   nom:'Prune',    fond:'#7C3AED' },
+  { id:'terre',   nom:'Terracotta', fond:'#C2410C' },
+  { id:'rose',    nom:'Rose',     fond:'#BE185D' },
+  { id:'encre',   nom:'Encre',    fond:'#1F2937' }
 ];
 const AVATAR_KEY='klaro_avatar', PRENOM_KEY='klaro_prenom';
-function avatarChoice(){ try{ return localStorage.getItem(AVATAR_KEY)||'loupe'; }catch(e){ return 'loupe'; } }
+function avatarChoice(){ try{ return localStorage.getItem(AVATAR_KEY)||'bleu'; }catch(e){ return 'bleu'; } }
+function monoActuel(){ return MONOGRAMMES.find(m=>m.id===avatarChoice()) || MONOGRAMMES[0]; }
+function initialePrenom(){
+  let p=''; try{ p=(localStorage.getItem(PRENOM_KEY)||'').trim(); }catch(e){}
+  return p ? p[0].toUpperCase() : '';
+}
+// Sans prénom, on affiche l'étoile Klaro plutôt qu'une lettre au hasard.
+const ETOILE_KLARO = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3l2.1 6.9L21 12l-6.9 2.1L12 21l-2.1-6.9L3 12l6.9-2.1z" fill="currentColor"/></svg>';
 function renderAvatar(){
-  const a = AVATARS.find(x=>x.id===avatarChoice())||AVATARS[0];
-  const btn=document.getElementById('avatarBtn'); if(btn) btn.innerHTML=a.svg;
-  document.querySelectorAll('.avatar-opt').forEach(b=>b.classList.toggle('active',b.dataset.avatar===a.id));
+  const m = monoActuel(), ini = initialePrenom();
+  const btn = document.getElementById('avatarBtn');
+  if(btn){
+    btn.style.background = m.fond;
+    btn.style.color = '#fff';
+    btn.innerHTML = ini
+      ? `<span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.05rem;">${esc(ini)}</span>`
+      : ETOILE_KLARO;
+  }
+  document.querySelectorAll('.mono-opt').forEach(b => b.classList.toggle('on', b.dataset.mono === m.id));
 }
 function renderAvatarPicker(){
-  const row=document.getElementById('avatarRow'); if(!row) return;
-  row.innerHTML=AVATARS.map(a=>`<button class="avatar-opt" data-avatar="${a.id}" title="${a.name}" aria-label="Avatar ${a.name}">${a.svg}</button>`).join('');
-  row.querySelectorAll('.avatar-opt').forEach(b=>{ b.onclick=()=>{ try{localStorage.setItem(AVATAR_KEY,b.dataset.avatar);}catch(e){} renderAvatar(); }; });
+  const row = document.getElementById('avatarRow');
+  if(!row) return;
+  row.className = 'mono-row';
+  const ini = initialePrenom();
+  row.innerHTML = MONOGRAMMES.map(m =>
+    `<button class="mono-opt" type="button" data-mono="${m.id}" style="background:${m.fond}" title="${m.nom}" aria-label="Couleur ${m.nom}">${ini || '\u2726'}</button>`
+  ).join('');
+  row.querySelectorAll('.mono-opt').forEach(b => {
+    b.onclick = () => { try{ localStorage.setItem(AVATAR_KEY, b.dataset.mono); }catch(e){} renderAvatar(); };
+  });
   renderAvatar();
 }
 function renderGreeting(){
@@ -4116,6 +4188,7 @@ function renderGreeting(){
   const g=document.getElementById('greeting');
   if(g){ g.hidden=!prenom; g.textContent=prenom?('Bonjour, '+prenom+''):''; }
   const inp=document.getElementById('prenomInput'); if(inp && document.activeElement!==inp) inp.value=prenom;
+  renderAvatar();   // l'initiale du monogramme suit le prénom
 }
 (function initPerso(){
   renderAvatarPicker(); renderGreeting();
@@ -4431,7 +4504,32 @@ const TAB_LAYOUT = {
   decouvrir: ['howSection', 'exampleSection', 'quizSection', 'faqSection'],
   dico:      ['dictSection'],
   mes:       ['savedSection'],
-  profil:    ['profileSection', 'settingsSection', 'contactSection', 'reviewsSection', 'siteFooter']
+  profil:    ['profileSection', 'profilMenu']
+};
+
+// Chaque sujet a sa page, atteinte depuis le menu Profil. Rien n'est empilé.
+const SUBPAGES = {
+  compte:    { titre:'Mon compte',       ids:['compteSection'] },
+  apparence: { titre:'Apparence',        ids:['settingsSection'] },
+  avis:      { titre:'Donner mon avis',  ids:['reviewsSection'] },
+  contact:   { titre:'Nous écrire',      ids:['contactSection'] },
+  apropos:   { titre:'À propos de Klaro',ids:['siteFooter'] }
+};
+
+const MENU_ICONS = {
+  compte:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M5 20c0-3.6 3.1-5.8 7-5.8s7 2.2 7 5.8"/></svg>',
+  apparence:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg>',
+  avis:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.2 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
+  contact:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>',
+  apropos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>'
+};
+
+const MENU_SOUS = {
+  compte:'Connexion, sauvegarde du profil',
+  apparence:'Thème, décor de saison, prénom',
+  avis:'Dis-nous ce que tu en penses',
+  contact:'Une question, une erreur à signaler',
+  apropos:'Sources, confidentialité, mentions'
 };
 let currentTab = 'scan';
 
@@ -4449,13 +4547,69 @@ function buildTabs(){
     });
     wrap.appendChild(panel);
   });
+  // Les sous-pages : chacune reçoit ses sections et reste masquée jusqu'à son ouverture.
+  Object.keys(SUBPAGES).forEach(key => {
+    const sp = document.createElement('div');
+    sp.className = 'subpage';
+    sp.id = 'sub-' + key;
+    const head = document.createElement('div');
+    head.className = 'sub-head';
+    head.innerHTML = `<button class="sub-back" type="button" aria-label="Retour">←</button>
+                      <span class="sub-titre">${esc(SUBPAGES[key].titre)}</span>`;
+    head.querySelector('.sub-back').onclick = fermerSub;
+    sp.appendChild(head);
+    SUBPAGES[key].ids.forEach(id => {
+      const el = document.getElementById(id);
+      if(el) sp.appendChild(el);
+    });
+    wrap.appendChild(sp);
+  });
+
   const d = document.getElementById('dictSection');
   if(d) d.style.display = 'block';
   document.querySelectorAll('.tab').forEach(t => { t.onclick = () => showTab(t.dataset.tab); });
+  renderProfilMenu();
+}
+
+function renderProfilMenu(){
+  const m = document.getElementById('profilMenu');
+  if(!m) return;
+  const fleche = '<svg class="menu-fl" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+  m.innerHTML = Object.keys(SUBPAGES).map(key => `
+    <button class="menu-row" type="button" data-sub="${key}">
+      <span class="menu-ico">${MENU_ICONS[key] || ''}</span>
+      <span class="menu-lab"><b>${esc(SUBPAGES[key].titre)}</b><span>${esc(MENU_SOUS[key] || '')}</span></span>
+      ${fleche}
+    </button>`).join('');
+  m.querySelectorAll('[data-sub]').forEach(b => { b.onclick = () => ouvrirSub(b.dataset.sub); });
+}
+
+function ouvrirSub(key){
+  if(!SUBPAGES[key]) return;
+  document.querySelectorAll('.subpage').forEach(s => s.classList.toggle('active', s.id === 'sub-' + key));
+  document.body.dataset.sub = key;
+  if(key === 'compte'){
+    const c = document.getElementById('compteSection');
+    if(c){ c.innerHTML = blocCompte(); wireCompte(); }
+  }
+  if(key === 'avis' && typeof loadReviews === 'function') loadReviews();
+  if(key === 'apparence'){
+    if(typeof renderThemePicker === 'function') renderThemePicker();
+    if(typeof renderDecorPicker === 'function') renderDecorPicker();
+    if(typeof renderAvatarPicker === 'function') renderAvatarPicker();
+  }
+  window.scrollTo(0, 0);
+}
+
+function fermerSub(){
+  document.querySelectorAll('.subpage').forEach(s => s.classList.remove('active'));
+  delete document.body.dataset.sub;
+  window.scrollTo(0, 0);
 }
 
 function showTab(key){
   if(key !== 'scan' && html5QrCode) stopScanner();   // quitter le Scanner éteint la caméra
+  if(document.body.dataset.sub) fermerSub();         // changer d'onglet referme la sous-page
   currentTab = key;
   document.body.dataset.currentTab = key;
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + key));
