@@ -1345,6 +1345,17 @@ function sbStub(){
   const chaine = { limit: vide, order: () => chaine, ilike: () => chaine, eq: () => chaine, in: () => chaine, select: () => chaine };
   return {
     offline: true,
+    // Le stub doit répondre à « auth » comme au reste : sans ça, aller droit
+    // sur Mon compte avant tout chargement plantait sur undefined.
+    auth: {
+      signUp:              async () => ({ data:{}, error: SB_OFFLINE }),
+      signInWithPassword:  async () => ({ data:{}, error: SB_OFFLINE }),
+      resetPasswordForEmail: async () => ({ error: SB_OFFLINE }),
+      updateUser:          async () => ({ error: SB_OFFLINE }),
+      signOut:             async () => ({ error: null }),
+      getSession:          async () => ({ data:{ session:null } }),
+      onAuthStateChange:   () => ({ data:{ subscription:{ unsubscribe(){} } } })
+    },
     from: () => ({ select: () => chaine, insert: async () => ({ error: SB_OFFLINE }) }),
     storage: { from: () => ({
       upload: async () => ({ error: SB_OFFLINE }),
@@ -3577,6 +3588,8 @@ let compteUser = null;
 // PASSWORD_RECOVERY. On emmène la personne droit au formulaire : sans ça,
 // elle atterrit sur l'accueil sans comprendre pourquoi on l'a renvoyée là.
 function ecouterRecuperation(){
+  // On n'attend pas : on branche l'écoute dès que la librairie est là.
+  chargerSupabase().then(() => { if(!sb || !sb.auth || sb.offline) return;
   try{
     sb.auth.onAuthStateChange((evt) => {
       if(evt !== 'PASSWORD_RECOVERY') return;
@@ -3617,9 +3630,26 @@ function ecouterRecuperation(){
       }, 120);
     });
   }catch(e){}
+  }).catch(() => {});
+}
+
+// sb démarre comme un stub hors-ligne ; la vraie bibliothèque arrive à la
+// demande. Toute action de compte doit donc l'attendre d'abord.
+async function sbAuthPret(){
+  try{ await avecDelai(chargerSupabase(), 12000, 'librairie'); }catch(e){}
+  return !!(sb && !sb.offline && sb.auth && typeof sb.auth.signUp === 'function');
+}
+const MSG_SB_ABSENT = "La connexion au service n'a pas pu se charger. Cela arrive avec certains bloqueurs de publicité ou réseaux d'entreprise. Désactive le bloqueur sur k-klaro.com et recharge la page, ou écris-nous à infos.klaro@gmail.com.";
+
+function avecDelai(promesse, ms, quoi){
+  return Promise.race([
+    promesse,
+    new Promise((_, rejeter) => setTimeout(() => rejeter(new Error('DELAI:' + (quoi || ''))), ms))
+  ]);
 }
 
 async function compteCharger(){
+  if(!await sbAuthPret()){ compteUser = null; return null; }
   try{
     const { data } = await sb.auth.getSession();
     compteUser = data && data.session ? data.session.user : null;
@@ -3733,6 +3763,7 @@ function wireCompte(){
 
   const oubli = document.getElementById('cptOubli');
   if(oubli) oubli.onclick = async () => {
+    if(!await sbAuthPret()){ dire(MSG_SB_ABSENT); return; }
     const email = (document.getElementById('cptEmail').value || '').trim();
     if(!email || email.indexOf('@') === -1){ dire("Entre d'abord ton adresse e-mail, puis reclique ici."); return; }
     oubli.disabled = true; dire('Envoi du lien…', true);
@@ -3769,15 +3800,18 @@ function wireCompte(){
 
   const go = document.getElementById('cptGo');
   if(go) go.onclick = async () => {
+    dire('Connexion au service…', true);
+    if(!await sbAuthPret()){ dire(MSG_SB_ABSENT); return; }
     const email = (document.getElementById('cptEmail').value || '').trim();
     const pwd = document.getElementById('cptPwd').value || '';
     if(!email || email.indexOf('@') === -1){ dire('Vérifie ton adresse e-mail.'); return; }
     if(pwd.length < 8){ dire('Le mot de passe doit faire au moins 8 caractères.'); return; }
     go.disabled = true; dire(mode === 'new' ? 'Création…' : 'Connexion…', true);
     try{
-      const res = mode === 'new'
-        ? await sb.auth.signUp({ email, password: pwd })
-        : await sb.auth.signInWithPassword({ email, password: pwd });
+      const res = await avecDelai(
+        mode === 'new' ? sb.auth.signUp({ email, password: pwd })
+                       : sb.auth.signInWithPassword({ email, password: pwd }),
+        15000, mode);
       go.disabled = false;
       if(res.error){
         const brut = String(res.error.message || '').toLowerCase();
@@ -3806,23 +3840,38 @@ function wireCompte(){
         return;
       }
       compteUser = res.data.session.user;
-      const local = readProfile();
-      const distant = await compteRecuperer();
-      if(distant && !local){
-        writeProfile(distant);
-      } else if(distant && local && JSON.stringify(distant) !== JSON.stringify(local)){
-        if(confirm("Un profil est déjà enregistré sur ce compte. Le récupérer et remplacer celui de ce téléphone ?")){
+
+      // La synchronisation du profil ne doit JAMAIS bloquer la connexion :
+      // le compte existe, on le dit tout de suite. Si la table user_profiles
+      // manque ou répond mal, on le signale sans retenir la personne.
+      let soucisSync = '';
+      try{
+        const local = readProfile();
+        const distant = await avecDelai(compteRecuperer(), 8000, 'lecture');
+        if(distant && !local){
           writeProfile(distant);
-        } else {
-          await compteEnvoyer();
+        } else if(distant && local && JSON.stringify(distant) !== JSON.stringify(local)){
+          if(confirm("Un profil est déjà enregistré sur ce compte. Le récupérer et remplacer celui de ce téléphone ?")){
+            writeProfile(distant);
+          } else {
+            await avecDelai(compteEnvoyer(), 8000, 'envoi');
+          }
+        } else if(local){
+          await avecDelai(compteEnvoyer(), 8000, 'envoi');
         }
-      } else if(local){
-        await compteEnvoyer();
+      }catch(e){
+        soucisSync = " Ton profil reste enregistré sur cet appareil, mais la sauvegarde en ligne n'a pas abouti. Réessaie plus tard.";
       }
+
+      dire((mode === 'new' ? "Compte créé, te voilà connectée." : "Te voilà connectée.") + soucisSync, true);
       renderProfile();
+      renderProfileCompte();        // ← c'est ce qui manquait : redessiner la sous-page ouverte
+      setTimeout(() => { try{ fermerSub(); showTab('profil'); }catch(e){} }, 1400);
     }catch(e){
       go.disabled = false;
-      dire("Le service est momentanément indisponible.");
+      dire(String(e && e.message || '').indexOf('DELAI:') === 0
+        ? "Le serveur ne répond pas. Vérifie ta connexion, puis réessaie."
+        : "Le service est momentanément indisponible. Réessaie dans un instant, ou écris-nous à infos.klaro@gmail.com.");
     }
   };
 }
