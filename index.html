@@ -942,6 +942,25 @@
   .perso-opt{width:46px;height:46px;min-height:46px;flex:none;box-sizing:border-box;border-radius:50%;border:2px solid transparent;
     box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0;}
   .perso-opt.active{box-shadow:0 0 0 3px var(--text);}
+
+  .cpt-oubli{margin-top:2px;align-self:flex-start;font-size:0.9rem;}
+  .cpt-nouveau{margin:12px 0 0;display:flex;flex-direction:column;gap:10px;}
+
+  .ct-mail{margin:10px 0 0;font-size:0.88rem;color:var(--text-dim);}
+  .cpt-aide{margin:14px 0 0;font-size:0.88rem;color:var(--text-dim);line-height:1.5;}
+  .cpt-aide .cpt-link{font-size:0.88rem;}
+
+  .bilan{margin:16px 0 4px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);}
+  .bil-chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;}
+  .bil-case{display:flex;flex-direction:column;gap:2px;}
+  .bil-case b{font-size:1.55rem;color:var(--perso);line-height:1.1;}
+  .bil-case span{font-size:0.76rem;color:var(--text-dim);line-height:1.25;}
+  .bil-titre{margin:18px 0 8px;font-weight:700;font-size:0.9rem;}
+  .bil-tags{display:flex;flex-wrap:wrap;gap:6px;}
+  .bil-tag{font-size:0.8rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);}
+  .bil-non{background:rgba(192,69,62,.07);border-color:rgba(192,69,62,.22);}
+  .bil-oui{background:rgba(46,125,91,.07);border-color:rgba(46,125,91,.22);}
+  .bil-plus{background:var(--surface-2);color:var(--text-dim);}
   .fold-summary[hidden]{display:none !important;}
   .fold-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 18px;cursor:pointer;list-style:none;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;color:var(--text);}
   .fold-summary::-webkit-details-marker{display:none;}
@@ -1193,6 +1212,7 @@
       <input type="text" id="ct_site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;">
       <button class="btn-primary" id="ct_send">Envoyer</button>
       <p class="ct-note" id="ct_note"></p>
+      <p class="ct-mail">Ou écris-nous directement : <a href="mailto:infos.klaro@gmail.com">infos.klaro@gmail.com</a></p>
     </div>
   </div></details>
 
@@ -2908,6 +2928,48 @@ function renderCouleurPerso(){
   appliquerCouleurPerso();
 }
 
+// Ce que Klaro surveille concrètement pour cette personne : on déroule
+// les règles de son profil et on compte. C'est la preuve que le profil sert
+// à quelque chose, et ça ne coûte rien — tout est déjà sur l'appareil.
+function bilanProfil(){
+  const pf = readProfile();
+  if(!pf) return '';
+  const vus = (() => { try{ return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); }catch(e){ return []; } })();
+  const gardes = (() => { try{ return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); }catch(e){ return []; } })();
+  const surveilles = new Set(), recherches = new Set();
+  PERSO_RULES.forEach(r => {
+    let actif = false;
+    try{ actif = r.on(pf); }catch(e){ actif = false; }
+    if(!actif) return;
+    (r.eviter || []).forEach(x => surveilles.add(x));
+    (r.bons   || []).forEach(x => recherches.add(x));
+  });
+  const nom = id => { const i = INGREDIENTS_DB.find(x => x.id === id); return i ? i.label : null; };
+  const listeEviter = [...surveilles].map(nom).filter(Boolean);
+  const listeBons   = [...recherches].map(nom).filter(Boolean);
+  if(!listeEviter.length && !listeBons.length && !vus.length) return '';
+
+  const chiffre = (n, mot) => `<div class="bil-case"><b>${n}</b><span>${mot}</span></div>`;
+  let h = '<div class="bilan"><div class="bil-chiffres">'
+    + chiffre(vus.length, vus.length > 1 ? 'produits vus' : 'produit vu')
+    + chiffre(gardes.length, gardes.length > 1 ? 'produits gardés' : 'produit gardé')
+    + chiffre(listeEviter.length, 'ingrédients surveillés')
+    + '</div>';
+  if(listeEviter.length){
+    h += '<p class="bil-titre">Ce qu\'on surveille pour toi</p><div class="bil-tags">'
+      + listeEviter.slice(0, 8).map(n => `<span class="bil-tag bil-non">${esc(n)}</span>`).join('')
+      + (listeEviter.length > 8 ? `<span class="bil-tag bil-plus">+${listeEviter.length - 8}</span>` : '')
+      + '</div>';
+  }
+  if(listeBons.length){
+    h += '<p class="bil-titre">Ce qu\'on te signale en bien</p><div class="bil-tags">'
+      + listeBons.slice(0, 6).map(n => `<span class="bil-tag bil-oui">${esc(n)}</span>`).join('')
+      + (listeBons.length > 6 ? `<span class="bil-tag bil-plus">+${listeBons.length - 6}</span>` : '')
+      + '</div>';
+  }
+  return h + '</div>';
+}
+
 // ---- Lecture nutritionnelle personnalisée -------------------------------
 // Le NIVEAU affiché (faible/modéré/élevé) ne bouge jamais : c'est le barème
 // officiel FSA, une donnée de santé, pas une opinion. Ce qui est personnel,
@@ -3509,6 +3571,54 @@ function pfActiveQuestions(draft){
 
 let compteUser = null;
 
+
+// --- Retour depuis le lien « mot de passe oublié » ---------------------
+// Supabase pose un jeton de récupération dans l'URL et déclenche
+// PASSWORD_RECOVERY. On emmène la personne droit au formulaire : sans ça,
+// elle atterrit sur l'accueil sans comprendre pourquoi on l'a renvoyée là.
+function ecouterRecuperation(){
+  try{
+    sb.auth.onAuthStateChange((evt) => {
+      if(evt !== 'PASSWORD_RECOVERY') return;
+      showTab('profil');
+      ouvrirSub('compte');
+      setTimeout(() => {
+        const hote = document.getElementById('compteSection');
+        if(!hote) return;
+        const form = document.getElementById('cptForm');
+        const choix = document.getElementById('cptChoix');
+        if(form) form.hidden = true;
+        if(choix) choix.style.display = 'none';
+        if(document.getElementById('cptReset')) return;
+        const bloc = document.createElement('div');
+        bloc.className = 'cpt-nouveau';
+        bloc.id = 'cptReset';
+        bloc.innerHTML =
+          '<div class="cpt-head">Choisis un nouveau mot de passe</div>' +
+          '<input type="password" id="cptNew1" placeholder="Nouveau mot de passe (8 caractères minimum)" autocomplete="new-password">' +
+          '<input type="password" id="cptNew2" placeholder="Répète-le" autocomplete="new-password">' +
+          '<button class="cpt-btn" id="cptNewGo">Enregistrer</button>' +
+          '<p class="cpt-msg" id="cptNewMsg"></p>';
+        (hote.querySelector('.cpt') || hote).appendChild(bloc);
+        const msg = document.getElementById('cptNewMsg');
+        const dis = (t, ok) => { if(msg){ msg.textContent = t; msg.classList.toggle('ok', !!ok); } };
+        document.getElementById('cptNewGo').onclick = async () => {
+          const a = document.getElementById('cptNew1').value || '';
+          const b = document.getElementById('cptNew2').value || '';
+          if(a.length < 8){ dis('Il faut au moins 8 caractères.'); return; }
+          if(a !== b){ dis('Les deux mots de passe ne sont pas identiques.'); return; }
+          dis('Enregistrement…', true);
+          const { error } = await sb.auth.updateUser({ password: a });
+          if(error){ dis("Ça n'a pas marché : " + (error.message || 'erreur inconnue')); return; }
+          dis('Mot de passe changé. Tu es connectée.', true);
+          history.replaceState(null, '', location.pathname);   // on retire le jeton de l'URL
+          await compteCharger(); renderProfile(); renderProfileCompte();
+        };
+      }, 120);
+    });
+  }catch(e){}
+}
+
 async function compteCharger(){
   try{
     const { data } = await sb.auth.getSession();
@@ -3563,8 +3673,10 @@ function blocCompte(obligatoire){
     <div class="cpt-form" id="cptForm" hidden>
       <input type="email" id="cptEmail" placeholder="ton@email.com" autocomplete="email">
       <input type="password" id="cptPwd" placeholder="Mot de passe (8 caractères minimum)" autocomplete="current-password">
-      <button class="cpt-btn" id="cptGo">Continuer</button>
+      <button class="cpt-btn" id="cptGo">Créer mon compte</button>
+      <button class="cpt-link cpt-oubli" id="cptOubli" hidden>Mot de passe oublié ?</button>
       <p class="cpt-msg" id="cptMsg"></p>
+      <p class="cpt-aide">Ça ne marche pas ? <button class="cpt-link" id="cptAide">Dis-nous ce qui se passe</button> — on répond, et tu n'as pas besoin de compte pour écrire. Ou directement par mail : <a href="mailto:infos.klaro@gmail.com?subject=Probl%C3%A8me%20de%20connexion%20Klaro">infos.klaro@gmail.com</a>.</p>
     </div>
     <div class="cpt-actions" id="cptChoix">
       <button class="cpt-btn" id="cptNew">Créer un compte</button>
@@ -3601,6 +3713,14 @@ function wireCompte(){
     if(c) c.style.display = 'none';
     const go = document.getElementById('cptGo');
     if(go) go.textContent = m === 'new' ? 'Créer mon compte' : 'Me connecter';
+    const oubli = document.getElementById('cptOubli');
+    if(oubli) oubli.hidden = (m !== 'has');
+    const tete = document.querySelector('#compteSection .cpt-head');
+    const note = document.querySelector('#compteSection .cpt-note');
+    if(tete) tete.textContent = m === 'new' ? 'Créer ton compte Klaro' : 'Te reconnecter';
+    if(note) note.textContent = m === 'new'
+      ? "Il sert à retrouver ton profil quand tu changes d'appareil. Rien d'autre."
+      : "Connecte-toi pour retrouver le profil que tu avais enregistré.";
     const p = document.getElementById('cptPwd');
     if(p) p.setAttribute('autocomplete', m === 'new' ? 'new-password' : 'current-password');
     const e = document.getElementById('cptEmail');
@@ -3611,22 +3731,74 @@ function wireCompte(){
   if(bNew) bNew.onclick = () => ouvrir('new');
   if(bHas) bHas.onclick = () => ouvrir('has');
 
+  const oubli = document.getElementById('cptOubli');
+  if(oubli) oubli.onclick = async () => {
+    const email = (document.getElementById('cptEmail').value || '').trim();
+    if(!email || email.indexOf('@') === -1){ dire("Entre d'abord ton adresse e-mail, puis reclique ici."); return; }
+    oubli.disabled = true; dire('Envoi du lien…', true);
+    try{
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: 'https://k-klaro.com/' });
+      oubli.disabled = false;
+      // On ne dit jamais si l'adresse existe ou non : sinon n'importe qui
+      // pourrait tester des adresses pour savoir qui a un compte Klaro.
+      if(error && /rate|too many/i.test(error.message || '')){
+        dire("Trop de demandes d'affilée. Réessaie dans quelques minutes.");
+      } else {
+        dire("Si un compte existe avec cette adresse, un lien de réinitialisation vient d'être envoyé. Pense à regarder dans les indésirables.", true);
+      }
+    }catch(e){ oubli.disabled = false; dire("Envoi impossible. Vérifie ta connexion et réessaie."); }
+  };
+
+  const aide = document.getElementById('cptAide');
+  if(aide) aide.onclick = () => {
+    const email = (document.getElementById('cptEmail') || {}).value || '';
+    ouvrirSub('contact');
+    setTimeout(() => {
+      const m = document.getElementById('ct_msg');
+      const e = document.getElementById('ct_email');
+      if(e && email && !e.value) e.value = email.trim();
+      if(m && !m.value){
+        m.value = "Bonjour,\n\nJe n'arrive pas à me connecter à mon compte Klaro.\n\nCe que j'ai essayé :\n\nCe qui s'affiche à l'écran :\n";
+        m.focus();
+        try{ m.setSelectionRange(m.value.length, m.value.length); }catch(err){}
+      }
+      const t = document.querySelector('#contactSection .fold-body, #contactSection');
+      if(t) t.scrollIntoView({ behavior:'smooth', block:'start' });
+    }, 140);
+  };
+
   const go = document.getElementById('cptGo');
   if(go) go.onclick = async () => {
     const email = (document.getElementById('cptEmail').value || '').trim();
     const pwd = document.getElementById('cptPwd').value || '';
     if(!email || email.indexOf('@') === -1){ dire('Vérifie ton adresse e-mail.'); return; }
     if(pwd.length < 8){ dire('Le mot de passe doit faire au moins 8 caractères.'); return; }
-    go.disabled = true; dire(mode === 'new' ? 'Création…' : 'Connexion…');
+    go.disabled = true; dire(mode === 'new' ? 'Création…' : 'Connexion…', true);
     try{
       const res = mode === 'new'
         ? await sb.auth.signUp({ email, password: pwd })
         : await sb.auth.signInWithPassword({ email, password: pwd });
       go.disabled = false;
       if(res.error){
-        dire(mode === 'new'
-          ? "La création n'a pas abouti. Cette adresse a peut-être déjà un compte."
-          : "Identifiants incorrects.");
+        const brut = String(res.error.message || '').toLowerCase();
+        if(mode === 'new' && /already|registered|exists|duplicate/.test(brut)){
+          // Cas de loin le plus fréquent : on ne laisse pas la personne dans le vide,
+          // on bascule nous-mêmes sur la connexion avec l'adresse déjà saisie.
+          ouvrir('has');
+          document.getElementById('cptEmail').value = email;
+          dire("Cette adresse a déjà un compte. Entre ton mot de passe pour te connecter.");
+        } else if(/invalid login|invalid credentials/.test(brut)){
+          dire("Adresse ou mot de passe incorrect.");
+        } else if(/password/.test(brut) && /short|least|weak/.test(brut)){
+          dire("Mot de passe trop court : il faut au moins 8 caractères.");
+        } else if(/rate|too many/.test(brut)){
+          dire("Trop de tentatives d'affilée. Réessaie dans quelques minutes.");
+        } else if(/network|fetch|failed to/.test(brut)){
+          dire("Connexion impossible. Vérifie ta connexion internet et réessaie.");
+        } else {
+          dire((mode === 'new' ? "La création n'a pas abouti" : "La connexion n'a pas abouti")
+               + " : " + (res.error.message || 'erreur inconnue'));
+        }
         return;
       }
       if(!res.data.session){
@@ -3710,10 +3882,7 @@ function renderProfile(){
       <button id="pfEdit">Modifier</button>
       <button id="pfDelete">Supprimer mon profil</button>
     </div>
-    <div class="pf-locked">
-      <b>L'analyse personnalisée est active</b>
-      <p>Chaque fiche produit s'ouvre maintenant sur un encadré « Pour toi » : Klaro y croise ta composition avec ton profil, et te signale ce qui te concerne vraiment. Les pastilles vertes, oranges et rouges, elles, ne changent jamais : elles disent ce que contient le produit, pour tout le monde.</p>
-    </div>`;
+    ${bilanProfil()}`;
   document.getElementById('pfEdit').onclick = () => { pfDraft = Object.assign({}, pf); pfStep = 0; renderProfileStep(); };
   document.getElementById('pfDelete').onclick = () => {
     if(confirm('Supprimer définitivement ton profil ?')){
