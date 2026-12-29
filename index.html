@@ -961,6 +961,29 @@
   .bil-non{background:rgba(192,69,62,.07);border-color:rgba(192,69,62,.22);}
   .bil-oui{background:rgba(46,125,91,.07);border-color:rgba(46,125,91,.22);}
   .bil-plus{background:var(--surface-2);color:var(--text-dim);}
+
+  /* Bilan de période (7 / 30 jours) : on compte des produits, jamais des
+     calories ni des kilos, et on n'affiche aucun pourcentage. La barre prend
+     la couleur personnelle, ou le vert bénéfique quand le compte est à zéro —
+     jamais l'orange ni le rouge, ce ne sont pas des verdicts sur un produit. */
+  .bp{margin:16px 0 4px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);}
+  .bp-seg{display:flex;background:var(--surface-2);border-radius:999px;padding:3px;margin:12px 0 14px;}
+  .bp-seg button{flex:1;border:none;background:none;padding:8px;border-radius:999px;
+    font-family:'IBM Plex Sans',sans-serif;font-size:0.88rem;color:var(--text-dim);cursor:pointer;}
+  .bp-seg button.on{background:var(--surface);color:var(--text);font-weight:700;
+    box-shadow:0 1px 4px rgba(27,42,74,.14);}
+  .bp-total{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.35rem;
+    color:var(--text);margin:0 0 10px;}
+  .bp-vide,.bp-note{font-size:0.88rem;color:var(--text-dim);line-height:1.55;margin:0;}
+  .bp-obj{margin:0 0 12px;}
+  .bp-ligne{margin:0 0 5px;font-size:0.95rem;color:var(--text);}
+  .bp-ligne b{color:var(--perso);}
+  .bp-ligne b.bp-zero{color:var(--good);}
+  .bp-bar{height:7px;background:var(--surface-2);border-radius:999px;overflow:hidden;}
+  .bp-bar span{display:block;height:100%;min-width:4px;border-radius:999px;background:var(--perso);}
+  .bp-bar span.bp-zero{background:var(--good);}
+  .bp-cosmetique{font-size:0.88rem;color:var(--text);line-height:1.55;margin:2px 0 0;}
+  .bp-petit{font-size:0.72rem;color:var(--text-dim);line-height:1.45;margin:12px 0 0;}
   .fold-summary[hidden]{display:none !important;}
   .fold-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 18px;cursor:pointer;list-style:none;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;color:var(--text);}
   .fold-summary::-webkit-details-marker{display:none;}
@@ -2939,6 +2962,136 @@ function renderCouleurPerso(){
   appliquerCouleurPerso();
 }
 
+/* ============================================================
+   BILAN DE PÉRIODE (7 / 30 jours), dans l'onglet Profil.
+   On compte des PRODUITS, jamais des calories ni des kilos.
+   Klaro ne demande aucun poids, ne fixe aucun objectif de poids
+   et n'affiche aucun pourcentage : toujours « 4 sur 9 ».
+   On parle des produits, jamais de la personne.
+   Les seuils viennent de rate(), les raisons de PERSO_RULES :
+   on les utilise, on ne les modifie pas.
+   ============================================================ */
+let bilanJours = 7;
+
+function calculerBilan(jours, pf, hist){
+  const debut = new Date();
+  debut.setDate(debut.getDate() - jours);
+  // Les anciennes entrées n'ont pas les champs du bilan : on les ignore
+  // dans le calcul, sans migration ni suppression.
+  const periode = (hist || []).filter(h =>
+    h && typeof h.at === 'number' && h.at >= debut.getTime() && 'univers' in h);
+  const bilan = { jours, nombreScans: periode.length, objectifs: [], alerteFrequente: null };
+  if(!periode.length || !pf) return bilan;
+
+  // Objectifs alimentaires : un produit sans la valeur ne compte dans
+  // aucun des deux nombres, sinon le dénominateur laisserait croire
+  // que les autres allaient bien alors qu'on n'en sait rien.
+  const correspondance = [
+    { obj:'moinsSel',   champ:'sel',     cleRate:'salt',         libelle:'trop salés' },
+    { obj:'moinsSucre', champ:'sucres',  cleRate:'sugars',       libelle:'trop sucrés' },
+    { obj:'moinsGras',  champ:'satures', cleRate:'saturatedFat', libelle:'trop gras' }
+  ];
+  const objs = pf.objAlim || [];
+  const drinkAvant = IS_DRINK, babyAvant = IS_BABY;
+  try{
+    correspondance.forEach(ligne => {
+      if(!objs.includes(ligne.obj)) return;
+      let evalues = 0, concernes = 0;
+      periode.forEach(h => {
+        if(h.univers !== 'alimentaire' || !h.nutri) return;
+        const v = h.nutri[ligne.champ];
+        if(typeof v !== 'number' || !isFinite(v)) return;
+        evalues++;
+        // rate() lit IS_DRINK / IS_BABY : on lui donne le contexte du
+        // produit scanné, puis on restaure. Aucun seuil recopié ici.
+        IS_BABY = false;
+        IS_DRINK = !!h.estBoisson;
+        if(rate(ligne.cleRate, v) === 'high') concernes++;
+      });
+      if(evalues > 0) bilan.objectifs.push({
+        cle: ligne.champ, libelle: ligne.libelle, concernes, total: evalues
+      });
+    });
+  } finally {
+    IS_DRINK = drinkAvant;
+    IS_BABY = babyAvant;
+  }
+
+  // Cosmétiques : pour chaque règle active, combien de produits scannés
+  // contenaient au moins un ingrédient de sa liste `eviter`.
+  const comptes = new Map();
+  periode.forEach(h => {
+    if(h.univers !== 'cosmetique' || !Array.isArray(h.ingIds)) return;
+    const presents = new Set(h.ingIds);
+    PERSO_RULES.forEach(rule => {
+      if(rule.ctx && rule.ctx !== 'cosmetique') return;
+      if(!rule.eviter || !rule.eviter.length) return;
+      let actif = false;
+      try{ actif = !!rule.on(pf); }catch(e){ actif = false; }
+      if(!actif) return;
+      if(rule.eviter.some(id => presents.has(id))){
+        comptes.set(rule.parce, (comptes.get(rule.parce) || 0) + 1);
+      }
+    });
+  });
+  comptes.forEach((fois, raison) => {
+    if(!bilan.alerteFrequente || fois > bilan.alerteFrequente.fois){
+      bilan.alerteFrequente = { raison, fois };
+    }
+  });
+  return bilan;
+}
+
+function bilanPeriodeHTML(){
+  const pf = readProfile();
+  const bilan = calculerBilan(bilanJours, pf, readHistory());
+  const seg = `<div class="bp-seg" role="group" aria-label="Période">`
+    + [7, 30].map(j => `<button type="button" data-jours="${j}"`
+      + `${bilanJours === j ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'}`
+      + `>${j} jours</button>`).join('')
+    + `</div>`;
+  let corps = '';
+  if(bilan.nombreScans === 0){
+    corps = `<p class="bp-vide">Rien scanné sur cette période. Le bilan apparaîtra dès tes premiers produits.</p>`;
+  } else {
+    corps = `<p class="bp-total">${bilan.nombreScans} produit${bilan.nombreScans > 1 ? 's' : ''} scanné${bilan.nombreScans > 1 ? 's' : ''}</p>`;
+    if(!bilan.objectifs.length && !bilan.alerteFrequente){
+      const aUnProfil = !!pf && !!((pf.objectifs || []).length || pf.typePeau || pf.sensible
+        || (pf.besoinsPeau || []).length || (pf.objAlim || []).length
+        || (pf.origines || []).length || pf.typeCheveux
+        || (pf.besoinsCheveux || []).length || pf.porosite);
+      corps += `<p class="bp-note">${aUnProfil
+        ? 'Rien ne va contre ce que tu as demandé sur cette période.'
+        : 'Remplis tes objectifs dans le profil et Klaro te dira où tu en es.'}</p>`;
+    }
+    bilan.objectifs.forEach(o => {
+      const zero = o.concernes === 0;
+      const part = o.total ? (o.concernes / o.total) * 100 : 0;
+      corps += `<div class="bp-obj">
+        <p class="bp-ligne"><b${zero ? ' class="bp-zero"' : ''}>${o.concernes} sur ${o.total}</b> étaient ${o.libelle}</p>
+        <div class="bp-bar" aria-hidden="true"><span${zero ? ' class="bp-zero"' : ''} style="width:${part}%"></span></div>
+      </div>`;
+    });
+    if(bilan.alerteFrequente){
+      const a = bilan.alerteFrequente;
+      corps += `<p class="bp-cosmetique">Côté cosmétiques, le motif qui revient le plus : ${esc(a.raison)} — ${a.fois} produit${a.fois > 1 ? 's' : ''} concerné${a.fois > 1 ? 's' : ''}.</p>`;
+    }
+    corps += `<p class="bp-petit">On compte des produits, pas des calories ni des kilos. Klaro ne te fixe aucun objectif de poids.</p>`;
+  }
+  return `<div class="bp" id="bilanPeriode">
+    <div class="history-head"><span class="history-title">Ton bilan</span></div>
+    ${seg}${corps}
+  </div>`;
+}
+
+function wireBilanPeriode(){
+  const bloc = document.getElementById('bilanPeriode');
+  if(!bloc) return;
+  bloc.querySelectorAll('.bp-seg button').forEach(b => {
+    b.onclick = () => { bilanJours = Number(b.dataset.jours) || 7; renderProfile(); };
+  });
+}
+
 // Ce que Klaro surveille concrètement pour cette personne : on déroule
 // les règles de son profil et on compte. C'est la preuve que le profil sert
 // à quelque chose, et ça ne coûte rien — tout est déjà sur l'appareil.
@@ -3026,7 +3179,6 @@ function blocNutriPersonnel(n){
 function renderReport(source, product){
   addProductContainer.innerHTML = '';
   const es = document.getElementById('emptyState'); if(es) es.style.display = 'none';
-  saveToHistory(source, product);
   let needsIngredientsHelp = false;
   const n = product.nutriments || {};
   const contexte = produitContexte(source, product);
@@ -3035,7 +3187,16 @@ function renderReport(source, product){
 
   // Lecture personnalisée : calculée avant l'affichage pour pouvoir la placer en tête de fiche.
   const texteIng = product.ingredients_text_fr || product.ingredients_text || '';
-  const lecture = texteIng ? lecturePersonnelle(analyzeIngredients(texteIng, contexte).found, contexte) : null;
+  const analyseIng = texteIng ? analyzeIngredients(texteIng, contexte) : null;
+  const lecture = analyseIng ? lecturePersonnelle(analyseIng.found, contexte) : null;
+
+  // Historique enrichi pour le bilan, rempli depuis l'analyse déjà faite :
+  // aucune requête réseau supplémentaire.
+  saveToHistory(source, product, {
+    univers: contexte,
+    estBoisson: contexte === 'alimentaire' && !baby && detectDrink(product),
+    ingIds: analyseIng ? analyseIng.found.map(e => e.id) : []
+  });
 
   let html = `<div class="report">`;
 
@@ -3461,19 +3622,35 @@ function readHistory(){
   }catch(e){ return []; }
 }
 
-function saveToHistory(source, product){
+function saveToHistory(source, product, bilan){
   try{
+    const n = (product && product.nutriments) || {};
+    const valeur = v => {
+      const x = Number(v);
+      return (v === undefined || v === null || v === '' || !isFinite(x)) ? null : x;
+    };
     const entry = {
       name: nomProduit(product) || 'Produit sans nom',
       brand: product.brands || '',
       image: product.image_small_url || product.image_url || '',
       code: product.code || '',
       source: source,
-      at: Date.now()
+      at: Date.now(),
+      // De quoi calculer le bilan de période, sans rien redemander au réseau.
+      // nutri : valeurs pour 100 g/ml, null quand le tableau ne les donne pas.
+      univers: bilan ? bilan.univers : null,
+      nutri: {
+        sel: valeur(n['salt_100g']),
+        sucres: valeur(n['sugars_100g']),
+        graisses: valeur(n['fat_100g']),
+        satures: valeur(n['saturated-fat_100g'])
+      },
+      estBoisson: bilan ? !!bilan.estBoisson : false,
+      ingIds: bilan && Array.isArray(bilan.ingIds) ? bilan.ingIds : []
     };
     let hist = readHistory().filter(h => !(h.name === entry.name && h.brand === entry.brand));
     hist.unshift(entry);
-    hist = hist.slice(0, 10);
+    hist = hist.slice(0, 50);
     localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
     renderHistory();
   }catch(e){ /* stockage indisponible, on ignore */ }
@@ -3906,8 +4083,10 @@ function renderProfile(){
   if(!pf){
     profileSection.innerHTML = `
       <div class="history-head"><span class="history-title">Mon profil</span></div>
-      <p class="pf-intro">Réponds à quelques questions sur ta peau, tes cheveux ou ton alimentation. Klaro lira ensuite chaque composition selon tes réponses. Un compte est créé à la fin pour les garder.</p>
+      ${bilanPeriodeHTML()}
+      <p class="pf-intro" style="margin-top:16px;">Réponds à quelques questions sur ta peau, tes cheveux ou ton alimentation. Klaro lira ensuite chaque composition selon tes réponses. Un compte est créé à la fin pour les garder.</p>
       <div class="pf-nav"><button class="pf-main" id="pfStart">Créer mon profil</button></div>`;
+    wireBilanPeriode();
     document.getElementById('pfStart').onclick = () => { pfDraft = { objectifs:[] }; pfStep = 0; renderProfile(); };
     return;
   }
@@ -3926,12 +4105,14 @@ function renderProfile(){
 
   profileSection.innerHTML = `
     <div class="history-head"><span class="history-title">Mon profil</span></div>
+    ${bilanPeriodeHTML()}
     <div class="pf-sum">${chips.join('')}</div>
     <div class="pf-links">
       <button id="pfEdit">Modifier</button>
       <button id="pfDelete">Supprimer mon profil</button>
     </div>
     ${bilanProfil()}`;
+  wireBilanPeriode();
   document.getElementById('pfEdit').onclick = () => { pfDraft = Object.assign({}, pf); pfStep = 0; renderProfileStep(); };
   document.getElementById('pfDelete').onclick = () => {
     if(confirm('Supprimer définitivement ton profil ?')){
