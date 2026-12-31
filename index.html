@@ -1017,7 +1017,17 @@
   .brand .ink{color:var(--ink);}
   .scan-zone .btn-primary{background:var(--wake);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.25);}
   .fold-summary::after{border-color:var(--wake);}
-  .greeting{color:var(--wake);}
+  .greeting{font-size:1.05rem;font-weight:600;margin:0 0 8px;}
+  .greeting-mot{color:var(--accent);}
+  .greeting-prenom{color:var(--wake);font-weight:700;}
+  #scanPitch{margin:0 0 18px;}
+  .scan-accroche{font-size:1.02rem;font-weight:700;color:var(--ink);margin:0 0 10px;line-height:1.3;}
+  .scan-cats{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;}
+  .scan-cats li{font-size:.74rem;font-weight:600;color:var(--text-dim);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px;}
+  body:not([data-current-tab="scan"]) #scanPitch{display:none;}
+  .code-row{margin-bottom:0;}
+  .code-row input{font-size:.88rem;}
+  .code-row button{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.45);border-radius:11px;padding:0 18px;font-weight:600;}
   .hero-cats li::before{background:var(--wake) !important;}
 
   /* ===== Finitions sobres : lisibilité mobile, espacements, pied de page ===== */
@@ -1079,6 +1089,13 @@
     <p class="greeting" id="greeting" hidden></p>
   </header>
 
+  <div id="scanPitch">
+    <p class="scan-accroche">Décrypte l'étiquette. Comprends le produit.</p>
+    <ul class="scan-cats" aria-label="Catégories de produits analysés">
+      <li>Cosmétique</li><li>Alimentaire</li><li>Ménager</li><li>Bébé</li>
+    </ul>
+  </div>
+
   <div id="heroPitch">
     <p class="hero-kicker">Décrypte l'étiquette. Comprends le produit.</p>
     <h1 class="hero-title">Le devant, c'est la pub. <span class="mark">Le dos, c'est l'info.</span></h1>
@@ -1097,13 +1114,19 @@
         </svg>Analyser une étiquette
       </button>
       <input type="file" id="labelPhoto" accept="image/*" capture="environment" style="display:none;">
-      <p class="label-hint">Produit introuvable ? Photographie son étiquette.</p>
+      <p class="label-hint">Produit introuvable ? Photographie son étiquette. La lecture se fait sur ton téléphone, l'image ne part nulle part.</p>
       <button class="btn-secondary" id="stopBtn" style="display:none;">Arrêter la caméra</button>
     </div>
     <div class="divider">ou</div>
     <div class="search-row">
       <input type="search" id="searchInput" placeholder="Nom du produit…" maxlength="80" aria-label="Nom du produit à chercher" autocomplete="off">
       <button id="searchBtn">Chercher</button>
+    </div>
+    <div class="search-row code-row">
+      <input type="text" id="codeInput" inputmode="numeric" pattern="[0-9]*"
+             placeholder="Ou le code-barres : 3017620422003" maxlength="14"
+             aria-label="Code-barres du produit" autocomplete="off">
+      <button id="codeBtn">OK</button>
     </div>
     <div class="status" id="status" role="status" aria-live="polite"></div>
     <div class="picker-list" id="pickerList"></div>
@@ -4763,6 +4786,25 @@ function renderReport(source, product){
 
 // ---------- Search wiring ----------
 document.getElementById('searchBtn').onclick = doSearch;
+(function initCodeManuel(){
+  const inp=document.getElementById('codeInput');
+  const btn=document.getElementById('codeBtn');
+  if(!inp||!btn) return;
+  async function lancer(){
+    const code=(inp.value||'').replace(/\D/g,'');
+    if(code.length<8||code.length>14){ inp.focus(); return; }
+    reportContainer.innerHTML='';
+    pickerList.innerHTML='';
+    addProductContainer.innerHTML='';
+    statusEl.textContent='Recherche du code '+code+'…';
+    const found=await fetchByBarcode(code);
+    if(found){ statusEl.textContent=''; renderReport(found.source, found.product); }
+    else if(derniereRechercheExpiree){ statusEl.textContent='Les bases mettent trop de temps à répondre. Réessaie dans un instant, ou cherche le produit par son nom.'; }
+    else { statusEl.textContent='Aucun produit trouvé pour le code '+code+'.'; lastUnknownBarcode=code; showAddProductPrompt('', code); }
+  }
+  btn.addEventListener('click', lancer);
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') lancer(); });
+})();
 document.getElementById('searchInput').addEventListener('keydown', e => { if(e.key === 'Enter') doSearch(); });
 
 // Compresse une image côté téléphone avant envoi : redimensionne et réduit la qualité JPEG
@@ -6190,7 +6232,13 @@ function renderAvatarPicker(){
 function renderGreeting(){
   let prenom=''; try{ prenom=(localStorage.getItem(PRENOM_KEY)||'').trim(); }catch(e){}
   const g=document.getElementById('greeting');
-  if(g){ g.hidden=!prenom; g.textContent=prenom?('Bonjour, '+prenom+''):''; }
+  if(g){
+    g.hidden=!prenom;
+    g.innerHTML=prenom
+      ? '<span class="greeting-mot">Bonjour</span>, <span class="greeting-prenom"></span>'
+      : '';
+    if(prenom) g.querySelector('.greeting-prenom').textContent=prenom;
+  }
   const inp=document.getElementById('prenomInput'); if(inp && document.activeElement!==inp) inp.value=prenom;
   renderAvatar();   // l'initiale du monogramme suit le prénom
 }
